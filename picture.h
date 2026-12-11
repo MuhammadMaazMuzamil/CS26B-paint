@@ -1,3 +1,5 @@
+// Roll No.: BSCS26052
+
 #ifndef PICTURE_H
 #define PICTURE_H
 
@@ -6,6 +8,8 @@ struct Picture {
     int W;
     int H;
 };
+
+void red(Picture& img);
 
 // Required function names (students choose parameters)
 /*

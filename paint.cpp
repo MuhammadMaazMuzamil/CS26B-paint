@@ -1,3 +1,5 @@
+// Roll No.: BSCS26052
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -21,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | Q: quit\n";
 
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
@@ -56,6 +58,9 @@ int main() {
                 }
                 dy++;
             }
+        }
+        if (is_key_pressed('R')) {
+            red(img);
         }
     }
 
