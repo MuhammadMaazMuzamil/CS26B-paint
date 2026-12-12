@@ -23,8 +23,9 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | L: load image | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | L: load image | S: save image | Q: quit\n";
 
+    int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1;
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
@@ -64,6 +65,7 @@ int main() {
         }
         if (is_key_pressed('L')) {
             load_bmp("input.bmp", img);
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1;
         }
         if (is_key_pressed('S')) {
             save_bmp("output.bmp", img);
@@ -79,6 +81,44 @@ int main() {
         }
         if (is_key_pressed('M')) {
             mirror(img);
+        }
+        if (is_key_pressed('1')) {
+            Position pos = get_mouse_pos();
+            x1 = pos.x;
+            y1 = pos.y;
+            cout << "First corner set to (" << x1 << ", " << y1 << ")" << endl;
+        }
+        if (is_key_pressed('2')) {
+            Position pos = get_mouse_pos();
+            x2 = pos.x;
+            y2 = pos.y;
+            cout << "Second corner set to (" << x2 << ", " << y2 << ")" << endl;
+        }
+        if (is_key_pressed('C')) {
+            if (x1>x2){
+                int temp = x1;
+                x1 = x2;
+                x2 = temp;
+            }
+            if (y1>y2){
+                int temp = y1;
+                y1 = y2;
+                y2 = temp;
+            }
+            if (x1 < 0) {
+                x1 = 0;
+            }
+            if (y1 < 0) {
+                y1 = 0;
+            }
+            if (x2 >= img.W) {
+                x2 = img.W - 1;
+            }
+            if (y2 >= img.H) {
+                y2 = img.H - 1;
+            }
+            crop(img, x1, y1, x2, y2);
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1;
         }
     }
 

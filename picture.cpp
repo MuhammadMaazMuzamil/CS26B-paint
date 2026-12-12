@@ -93,6 +93,31 @@ void mirror(Picture& img) {
     cout << "Image mirrored." << endl;
 }
 
+void crop(Picture& img, int x1, int y1, int x2, int y2) {
+    if (x1 < 0 || x2 >= img.W || y1 < 0 || y2 >= img.H || x1 >= x2 || y1 >= y2) {
+        cout << "Invalid crop coordinates." << endl;
+        return;
+    }
+
+    int newWidth = x2 - x1 + 1;
+    int newHeight = y2 - y1 + 1;
+
+    int row = 0;
+    while (row < newHeight) {
+        int col = 0;
+        while (col < newWidth) {
+            img.pic[row][col][0] = img.pic[y1 + row][x1 + col][0];
+            img.pic[row][col][1] = img.pic[y1 + row][x1 + col][1];
+            img.pic[row][col][2] = img.pic[y1 + row][x1 + col][2];
+            col++;
+        }
+        row++;
+    }
+    img.W = newWidth;
+    img.H = newHeight;
+    cout << "Image cropped at coordinates (" << x1 << ", " << y1 << ") to (" << x2 << ", " << y2 << ")." << endl;
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
