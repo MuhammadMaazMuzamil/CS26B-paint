@@ -22,6 +22,26 @@ void red(Picture &img){
     cout << "Red filter applied to the image." << endl;
 }
 
+void grey(Picture &img){
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W) {
+            int R = img.pic[row][col][0];
+            int G = img.pic[row][col][1];
+            int B = img.pic[row][col][2];
+            int sum = R + G + B;
+            int grey = sum / 3;
+            img.pic[row][col][0] = grey;
+            img.pic[row][col][1] = grey;
+            img.pic[row][col][2] = grey;
+            col++;
+        }
+        row++;
+    }
+    cout << "Grey filter applied to the image." << endl;
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {

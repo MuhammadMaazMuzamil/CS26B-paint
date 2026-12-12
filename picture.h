@@ -10,6 +10,7 @@ struct Picture {
 };
 
 void red(Picture& img);
+void grey(Picture& img);
 
 bool load_bmp( const char* filename, Picture& img);
 bool save_bmp( const char* filename, Picture& img);
