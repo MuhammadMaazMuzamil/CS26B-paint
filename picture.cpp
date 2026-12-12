@@ -69,6 +69,30 @@ void tint(Picture &img, int r, int g, int b){
     cout << "Tint applied to the image." << endl;
 }
 
+void mirror(Picture& img) {
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W / 2) {
+            unsigned char temp[3];
+            temp[0] = img.pic[row][col][0];
+            temp[1] = img.pic[row][col][1];
+            temp[2] = img.pic[row][col][2];
+
+            img.pic[row][col][0] = img.pic[row][img.W - 1 - col][0];
+            img.pic[row][col][1] = img.pic[row][img.W - 1 - col][1];
+            img.pic[row][col][2] = img.pic[row][img.W - 1 - col][2];
+
+            img.pic[row][img.W - 1 - col][0] = temp[0];
+            img.pic[row][img.W - 1 - col][1] = temp[1];
+            img.pic[row][img.W - 1 - col][2] = temp[2];
+            col++;
+        }
+        row++;
+    }
+    cout << "Image mirrored." << endl;
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
@@ -121,7 +145,6 @@ bool load_bmp(const char* filename, Picture& img) {
     cout << "Image loaded from " << filename << endl;
     return true;
 }
-
 bool save_bmp(const char* filename, Picture& img) {
     ofstream op(filename, ios::out | ios::binary);
     if (!op) {
