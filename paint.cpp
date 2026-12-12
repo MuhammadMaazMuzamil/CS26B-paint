@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | L: load image  | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | L: load image  | S: save image | Q: quit\n";
 
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
@@ -70,6 +70,12 @@ int main() {
         }
         if (is_key_pressed('G')) {
             grey(img);
+        }
+        if (is_key_pressed('T')) {
+            int r, g, b;
+            cout << "Enter tint values (r g b): ";
+            cin >> r >> g >> b;
+            tint(img, r, g, b);
         }
     }
 

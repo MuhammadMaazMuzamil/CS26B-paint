@@ -11,6 +11,7 @@ struct Picture {
 
 void red(Picture& img);
 void grey(Picture& img);
+void tint(Picture& img, int r, int g, int b);
 
 bool load_bmp( const char* filename, Picture& img);
 bool save_bmp( const char* filename, Picture& img);

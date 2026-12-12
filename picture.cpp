@@ -42,6 +42,33 @@ void grey(Picture &img){
     cout << "Grey filter applied to the image." << endl;
 }
 
+void tint(Picture &img, int r, int g, int b){
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W) {
+            int R = img.pic[row][col][0] + r;
+            if (R > 255) R = 255;
+            if (R < 0) R = 0;
+            img.pic[row][col][0] = R;
+
+            int G = img.pic[row][col][1] + g;
+            if (G > 255) G = 255;
+            if (G < 0) G = 0;
+            img.pic[row][col][1] = G;
+
+            int B = img.pic[row][col][2] + b;
+            if (B > 255) B = 255;
+            if (B < 0) B = 0;
+            img.pic[row][col][2] = B;
+
+            col++;
+        }
+        row++;
+    }
+    cout << "Tint applied to the image." << endl;
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
