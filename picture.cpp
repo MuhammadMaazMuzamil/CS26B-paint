@@ -19,12 +19,13 @@ void red(Picture &img){
         }
         row++;
     }
+    cout << "Red filter applied to the image." << endl;
 }
 
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
-        cout << "Error opening file: " << filename << endl;
+        cout << "Error opening " << filename << endl;
         return false;
     }
     unsigned char header[54];
@@ -70,6 +71,67 @@ bool load_bmp(const char* filename, Picture& img) {
         }
         r--;
     }
+    cout << "Image loaded from " << filename << endl;
+    return true;
+}
 
+bool save_bmp(const char* filename, Picture& img) {
+    ofstream op(filename, ios::out | ios::binary);
+    if (!op) {
+        cout << "Error opening " << filename << endl;
+        return false;
+    }
+
+    unsigned char header[54] = { 0 };
+    header[0] = 'B';
+    header[1] = 'M';
+    int row = img.W * 3;
+    int padding;
+    if (row % 4 == 0) {
+        padding = 0;
+    } else {
+        padding = 4 - (row % 4);
+    }
+    int filesize = 54 + (row + padding) * img.H;
+    header[2] = filesize & 0xFF;
+    header[3] = (filesize >> 8) & 0xFF;
+    header[4] = (filesize >> 16) & 0xFF;
+    header[5] = (filesize >> 24) & 0xFF;
+    header[10] = 54;
+    header[14] = 40;
+    header[18] = img.W & 0xFF;
+    header[19] = (img.W >> 8) & 0xFF;
+    header[20] = (img.W >> 16) & 0xFF;
+    header[21] = (img.W >> 24) & 0xFF;
+    header[22] = img.H & 0xFF;
+    header[23] = (img.H >> 8) & 0xFF;
+    header[24] = (img.H >> 16) & 0xFF;
+    header[25] = (img.H >> 24) & 0xFF;
+    header[26] = 1;
+    header[28] = 24;
+
+    op.write((char*)header, 54);
+
+    int r = img.H - 1;
+    while (r >= 0) {
+        int c = 0;
+        while (c < img.W) {
+            unsigned char bgr[3];
+            bgr[2] = img.pic[r][c][0];
+            bgr[1] = img.pic[r][c][1];
+            bgr[0] = img.pic[r][c][2];
+            op.write((char*)bgr, 3);
+            c++;
+        }
+        int p = padding;
+        while (p > 0) { 
+            unsigned char pad = 0;
+            op.write((char*)&pad, 1);
+            p--;
+        }
+        r--;
+    }
+    op.close();
+    cout << "Image saved to " << filename << endl;
     return true;
 }
