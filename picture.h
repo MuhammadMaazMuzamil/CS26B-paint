@@ -10,6 +10,7 @@ struct Picture {
 };
 
 void red(Picture& img);
+bool load_bmp( const char* filename, Picture& img);
 
 // Required function names (students choose parameters)
 /*

@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | L: load image | Q: quit\n";
 
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
@@ -61,6 +61,9 @@ int main() {
         }
         if (is_key_pressed('R')) {
             red(img);
+        }
+        if (is_key_pressed('L')) {
+            load_bmp("input.bmp", img);
         }
     }
 
