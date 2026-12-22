@@ -118,6 +118,51 @@ void crop(Picture& img, int x1, int y1, int x2, int y2) {
     cout << "Image cropped at coordinates (" << x1 << ", " << y1 << ") to (" << x2 << ", " << y2 << ")." << endl;
 }
 
+void set_pixel(Picture& img, int x, int y, unsigned char r, unsigned char g, unsigned char b) {
+    if (x >= 0 && x < img.W && y >= 0 && y < img.H) {
+        img.pic[y][x][0] = r;
+        img.pic[y][x][1] = g;
+        img.pic[y][x][2] = b;
+    }
+}
+
+void line(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+    int dx = x2 - x1;
+    int abs_dx = dx;
+    if (dx < 0) {
+        abs_dx = -dx;
+    }
+    int dy = y2 - y1;
+    int abs_dy = dy;
+    if (dy < 0) {
+        abs_dy = -dy;
+    }
+    int steps;
+    if (abs_dx > abs_dy) {
+        steps = abs_dx;
+    }
+    else {
+        steps = abs_dy;
+    }
+    if (steps == 0) {
+        set_pixel(img, x1, y1, r, g, b);
+        return;
+    }
+
+    double inc_x = (double)dx / steps;
+    double inc_y = (double)dy / steps;
+    double x = x1;
+    double y = y1;
+
+    int i = 0;
+    while (i <= steps) {
+        set_pixel(img, (int)(x + 0.5), (int)(y + 0.5), r, g, b);
+        x += inc_x;
+        y += inc_y;
+        i++;
+    }
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {

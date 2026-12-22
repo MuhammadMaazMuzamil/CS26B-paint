@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | L: load image | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | I: line | L: load image | S: save image | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1;
     while (display(img, 60)) {
@@ -120,9 +120,13 @@ int main() {
             crop(img, x1, y1, x2, y2);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1;
         }
+        if (is_key_pressed('I')) {
+            line(img, x1, y1, x2, y2, 0, 0, 0);
+            cout << "Line created" << endl;
+        }
     }
 
-    return 0;
+    return 0; 
 }
 
 
