@@ -16,6 +16,7 @@ void mirror(Picture& img);
 void crop(Picture& img, int x1, int y1, int x2, int y2);
 void set_pixel(Picture& img, int x, int y, unsigned char r, unsigned char g, unsigned char b);
 void line(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
+void rect(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 
 bool load_bmp(const char* filename, Picture& img);
 bool save_bmp(const char* filename, Picture& img);

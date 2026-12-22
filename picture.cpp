@@ -163,6 +163,13 @@ void line(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigne
     }
 }
 
+void rect(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+    line(img, x1, y1, x2, y1, r, g, b);
+    line(img, x1, y1, x1, y2, r, g, b);
+    line(img, x2, y1, x2, y2, r, g, b);
+    line(img, x1, y2, x2, y2, r, g, b);
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
