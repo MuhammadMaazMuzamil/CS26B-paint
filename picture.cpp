@@ -134,54 +134,6 @@ void tint(Picture &img, int r, int g, int b){
     cout << "Tint applied to the image." << endl;
 }
 
-void mirror(Picture& img) {
-    int row = 0;
-    while (row < img.H) {
-        int col = 0;
-        while (col < img.W / 2) {
-            unsigned char temp[3];
-            temp[0] = img.pic[row][col][0];
-            temp[1] = img.pic[row][col][1];
-            temp[2] = img.pic[row][col][2];
-
-            img.pic[row][col][0] = img.pic[row][img.W - 1 - col][0];
-            img.pic[row][col][1] = img.pic[row][img.W - 1 - col][1];
-            img.pic[row][col][2] = img.pic[row][img.W - 1 - col][2];
-
-            img.pic[row][img.W - 1 - col][0] = temp[0];
-            img.pic[row][img.W - 1 - col][1] = temp[1];
-            img.pic[row][img.W - 1 - col][2] = temp[2];
-            col++;
-        }
-        row++;
-    }
-    cout << "Image mirrored." << endl;
-}
-
-void crop(Picture& img, int x1, int y1, int x2, int y2) {
-    if (x1 < 0 || x2 >= img.W || y1 < 0 || y2 >= img.H || x1 >= x2 || y1 >= y2) {
-        cout << "Invalid crop coordinates." << endl;
-        return;
-    }
-
-    int newWidth = x2 - x1 + 1;
-    int newHeight = y2 - y1 + 1;
-
-    int row = 0;
-    while (row < newHeight) {
-        int col = 0;
-        while (col < newWidth) {
-            img.pic[row][col][0] = img.pic[y1 + row][x1 + col][0];
-            img.pic[row][col][1] = img.pic[y1 + row][x1 + col][1];
-            img.pic[row][col][2] = img.pic[y1 + row][x1 + col][2];
-            col++;
-        }
-        row++;
-    }
-    img.W = newWidth;
-    img.H = newHeight;
-    cout << "Image cropped at coordinates (" << x1 << ", " << y1 << ") to (" << x2 << ", " << y2 << ")." << endl;
-}
 
 void set_pixel(Picture& img, int x, int y, unsigned char r, unsigned char g, unsigned char b) {
     if (x >= 0 && x < img.W && y >= 0 && y < img.H) {
@@ -298,6 +250,55 @@ void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigne
     }
 }
 
+void mirror(Picture& img) {
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W / 2) {
+            unsigned char temp[3];
+            temp[0] = img.pic[row][col][0];
+            temp[1] = img.pic[row][col][1];
+            temp[2] = img.pic[row][col][2];
+
+            img.pic[row][col][0] = img.pic[row][img.W - 1 - col][0];
+            img.pic[row][col][1] = img.pic[row][img.W - 1 - col][1];
+            img.pic[row][col][2] = img.pic[row][img.W - 1 - col][2];
+
+            img.pic[row][img.W - 1 - col][0] = temp[0];
+            img.pic[row][img.W - 1 - col][1] = temp[1];
+            img.pic[row][img.W - 1 - col][2] = temp[2];
+            col++;
+        }
+        row++;
+    }
+    cout << "Image mirrored." << endl;
+}
+
+void crop(Picture& img, int x1, int y1, int x2, int y2) {
+    if (x1 < 0 || x2 >= img.W || y1 < 0 || y2 >= img.H || x1 >= x2 || y1 >= y2) {
+        cout << "Invalid crop coordinates." << endl;
+        return;
+    }
+
+    int newWidth = x2 - x1 + 1;
+    int newHeight = y2 - y1 + 1;
+
+    int row = 0;
+    while (row < newHeight) {
+        int col = 0;
+        while (col < newWidth) {
+            img.pic[row][col][0] = img.pic[y1 + row][x1 + col][0];
+            img.pic[row][col][1] = img.pic[y1 + row][x1 + col][1];
+            img.pic[row][col][2] = img.pic[y1 + row][x1 + col][2];
+            col++;
+        }
+        row++;
+    }
+    img.W = newWidth;
+    img.H = newHeight;
+    cout << "Image cropped at coordinates (" << x1 << ", " << y1 << ") to (" << x2 << ", " << y2 << ")." << endl;
+}
+
 void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
     int thickness = 15;
 
@@ -371,6 +372,17 @@ void stretch(Picture& img, int newW, int newH) {
 
     copy_picture(temp, img);
     cout << "Image stretched to " << newW << "x" << newH << "." << endl;
+}
+
+void scale(Picture& img, double factor) {
+    if (factor <= 0) {
+        cout << "Invalid scale factor." << endl;
+        return;
+    }
+
+    int newW = (int)(img.W * factor + 0.5);
+    int newH = (int)(img.H * factor + 0.5);
+    stretch(img, newW, newH);
 }
 
 bool load_bmp(const char* filename, Picture& img) {
