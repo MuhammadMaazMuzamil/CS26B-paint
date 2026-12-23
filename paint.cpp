@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | I: line | W: rectangle | S: triangle | L: load image | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | I: line | W: rectangle | S: triangle | O: circle| L: load image | S: save image | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1;
     while (display(img, 60)) {
@@ -125,12 +125,16 @@ int main() {
             cout << "Line created" << endl;
         }
         if (is_key_pressed('W')){
-            rect(img, x1, y1, x2, y2, 0, 0, 0);
+            rectangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Rectangle created" << endl;
         }
         if (is_key_pressed('S')){
-            tri(img, x1, y1, x2, y2, 0, 0, 0);
+            triangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Triangle created" << endl;
+        }
+        if (is_key_pressed('O')){
+            circle(img, x1, y1, x2, y2, 0, 0, 0);
+            cout << "Circle created" << endl;
         }
     }
 

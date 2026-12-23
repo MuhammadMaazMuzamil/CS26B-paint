@@ -163,17 +163,37 @@ void line(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigne
     }
 }
 
-void rect(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+void rectangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
     line(img, x1, y1, x2, y1, r, g, b);
     line(img, x1, y1, x1, y2, r, g, b);
     line(img, x2, y1, x2, y2, r, g, b);
     line(img, x1, y2, x2, y2, r, g, b);
 }
 
-void tri(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+void triangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
     line(img, x1, y2, x2, y2, r, g, b);
     line(img, x1, y2, ((x1+x2)/2), y1, r, g, b);
     line(img, x2, y2, ((x1+x2)/2), y1, r, g, b);
+}
+
+void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+    int sq_r = (((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1))), radius = 0;
+    while (((radius + 1) * (radius + 1)) <= sq_r) {
+        radius++;
+    }
+
+    int y = y1 - radius;
+    while (y <= y1 + radius) {
+        int x = x1 - radius;
+        while ( x <= x1 + radius) {
+            int sq_d = ((x - x1) * (x - x1)) + ((y - y1) * (y - y1));
+            if (sq_d > ((radius - 1) * (radius - 1)) && sq_d <= (radius * radius)) {
+                set_pixel(img, x, y, r, g, b);
+            }
+            x++;
+        }
+        y++;
+    }
 }
 
 bool load_bmp(const char* filename, Picture& img) {
