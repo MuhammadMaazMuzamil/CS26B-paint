@@ -26,7 +26,7 @@ void triangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, uns
 void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
 void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
-
+void border(Picture& img, unsigned char r, unsigned char g, unsigned char b);
 
 bool load_bmp(const char* filename, Picture& img);
 bool save_bmp(const char* filename, Picture& img);

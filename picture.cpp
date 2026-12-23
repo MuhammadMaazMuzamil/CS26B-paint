@@ -298,6 +298,24 @@ void copy_picture(Picture& img, Picture& copy) {
     }
 }
 
+void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
+    int thickness = 15;
+
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W) {
+            if (row < thickness || row >= img.H - thickness || col < thickness || col >= img.W - thickness) {
+                img.pic[row][col][0] = r;
+                img.pic[row][col][1] = g;
+                img.pic[row][col][2] = b;
+            }
+            col++;
+        }
+        row++;
+    }
+    cout << "Border applied." << endl;
+}
 
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);

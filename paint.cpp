@@ -168,6 +168,10 @@ int main() {
             save_undo(img);
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
+        if (is_key_pressed('B')){
+            save_undo(img);
+            border(img, 0, 0, 0);
+        }
     }
 
     return 0; 
