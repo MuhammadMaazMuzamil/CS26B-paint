@@ -182,6 +182,11 @@ void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsig
         radius++;
     }
 
+    if (radius == 0) {
+        set_pixel(img, x1, y1, r, g, b);
+        return;
+    }
+
     int y = y1 - radius;
     while (y <= y1 + radius) {
         int x = x1 - radius;
@@ -193,6 +198,17 @@ void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsig
             x++;
         }
         y++;
+    }
+}
+
+void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b) {
+    double t = 0.0;
+    while (t <= 1.0) {
+        double u = 1.0 - t;
+        double x = u * u * x1 + 2 * u * t * x2 + t * t * x3;
+        double y = u * u * y1 + 2 * u * t * y2 + t * t * y3;
+        set_pixel(img, (int)(x + 0.5), (int)(y + 0.5), r, g, b);
+        t += 0.001;
     }
 }
 

@@ -25,7 +25,7 @@ int main() {
 
     cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | I: line | W: rectangle | S: triangle | O: circle| L: load image | S: save image | Q: quit\n";
 
-    int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1;
+    int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
@@ -94,6 +94,12 @@ int main() {
             y2 = pos.y;
             cout << "Second corner set to (" << x2 << ", " << y2 << ")" << endl;
         }
+        if (is_key_pressed('3')) {
+            Position pos = get_mouse_pos();
+            x3 = pos.x;
+            y3 = pos.y;
+            cout << "Third corner set to (" << x3 << ", " << y3 << ")" << endl;
+        }
         if (is_key_pressed('C')) {
             if (x1>x2){
                 int temp = x1;
@@ -135,6 +141,10 @@ int main() {
         if (is_key_pressed('O')){
             circle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Circle created" << endl;
+        }
+        if (is_key_pressed('A')) {
+            arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
+            cout << "Arc created" << endl;
         }
     }
 
