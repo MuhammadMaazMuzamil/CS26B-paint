@@ -12,6 +12,22 @@ Picture redo_stack[MAX_HISTORY];
 int undo_top = 0;
 int redo_top = 0;
 
+void copy_picture(Picture& img, Picture& copy) {
+    copy.W = img.W;
+    copy.H = img.H;
+    int r = 0;
+    while (r < img.H) {
+        int c = 0;
+        while (c < img.W) {
+            copy.pic[r][c][0] = img.pic[r][c][0];
+            copy.pic[r][c][1] = img.pic[r][c][1];
+            copy.pic[r][c][2] = img.pic[r][c][2];
+            c++;
+        }
+        r++;
+    }
+}
+
 void save_undo(Picture& img) {
     if (undo_top == MAX_HISTORY) {
         int i = 1;
@@ -282,22 +298,6 @@ void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigne
     }
 }
 
-void copy_picture(Picture& img, Picture& copy) {
-    copy.W = img.W;
-    copy.H = img.H;
-    int r = 0;
-    while (r < img.H) {
-        int c = 0;
-        while (c < img.W) {
-            copy.pic[r][c][0] = img.pic[r][c][0];
-            copy.pic[r][c][1] = img.pic[r][c][1];
-            copy.pic[r][c][2] = img.pic[r][c][2];
-            c++;
-        }
-        r++;
-    }
-}
-
 void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
     int thickness = 15;
 
@@ -315,6 +315,34 @@ void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
         row++;
     }
     cout << "Border applied." << endl;
+}
+
+void frame(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
+    int thickness = 15;
+    int newW = img.W + 2 * thickness;
+    int newH = img.H + 2 * thickness;
+
+    if (newW > 1000 || newH > 1000) {
+        cout << "Image exceeds 1000x1000." << endl;
+        return;
+    }
+
+    int row = img.H - 1;
+    while (row >= 0) {
+        int col = img.W - 1;
+        while (col >= 0) {
+            img.pic[row + thickness][col + thickness][0] = img.pic[row][col][0];
+            img.pic[row + thickness][col + thickness][1] = img.pic[row][col][1];
+            img.pic[row + thickness][col + thickness][2] = img.pic[row][col][2];
+            col--;
+        }
+        row--;
+    }
+
+    img.W = newW;
+    img.H = newH;
+    border(img, r, g, b);
+    cout << "Frame applied." << endl;
 }
 
 bool load_bmp(const char* filename, Picture& img) {
