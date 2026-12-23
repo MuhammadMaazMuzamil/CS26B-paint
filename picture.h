@@ -9,6 +9,11 @@ struct Picture {
     int H;
 };
 
+void copy_picture(Picture& img, Picture& copy);
+void save_undo(Picture& img);
+void undo(Picture& img);
+void redo(Picture& img);
+
 void red(Picture& img);
 void grey(Picture& img);
 void tint(Picture& img, int r, int g, int b);
@@ -20,7 +25,8 @@ void rectangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, un
 void triangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
-void shape(Picture& img, int type, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
+void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
+
 
 bool load_bmp(const char* filename, Picture& img);
 bool save_bmp(const char* filename, Picture& img);

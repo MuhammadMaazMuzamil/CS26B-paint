@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | L: load image | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
     while (display(img, 60)) {
@@ -37,6 +37,7 @@ int main() {
             Position pos = get_mouse_pos();
             cout << "Clicked at " << pos.x << ", " << pos.y
                 << " after " << get_time() << " seconds\n";
+            save_undo(img);
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
@@ -60,10 +61,18 @@ int main() {
                 dy++;
             }
         }
+        if (is_key_down(341) && is_key_pressed('Z')) {
+            undo(img);
+        }
+        if (is_key_down(341) && is_key_pressed('Y')) {
+            redo(img);
+        }
         if (is_key_pressed('R')) {
+            save_undo(img);
             red(img);
         }
         if (is_key_pressed('L')) {
+            save_undo(img);
             load_bmp("input.bmp", img);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
@@ -71,15 +80,18 @@ int main() {
             save_bmp("output.bmp", img);
         }
         if (is_key_pressed('G')) {
+            save_undo(img);
             grey(img);
         }
         if (is_key_pressed('T')) {
             int r, g, b;
             cout << "Enter tint values (r g b): ";
             cin >> r >> g >> b;
+            save_undo(img);
             tint(img, r, g, b);
         }
         if (is_key_pressed('M')) {
+            save_undo(img);
             mirror(img);
         }
         if (is_key_pressed('1')) {
@@ -123,34 +135,38 @@ int main() {
             if (y2 >= img.H) {
                 y2 = img.H - 1;
             }
+            save_undo(img);
             crop(img, x1, y1, x2, y2);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
         if (is_key_pressed('I')) {
+            save_undo(img);
             line(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Line created" << endl;
         }
         if (is_key_pressed('W')){
+            save_undo(img);
             rectangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Rectangle created" << endl;
         }
         if (is_key_pressed('V')){
+            save_undo(img);
             triangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Triangle created" << endl;
         }
         if (is_key_pressed('O')){
+            save_undo(img);
             circle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Circle created" << endl;
         }
         if (is_key_pressed('A')) {
+            save_undo(img);
             arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
             cout << "Arc created" << endl;
         }
         if (is_key_pressed('E')) {
-            int type;
-            cout << "1: Line    2: Rectangle    3: Triangle\n4: Circle   5: Arc\nEnter your selection: ";
-            cin >> type; 
-            shape(img, type, x1, y1, x2, y2, x3, y3, 0, 0, 0);
+            save_undo(img);
+            shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
     }
 

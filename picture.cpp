@@ -3,7 +3,56 @@
 #include "picture.h"
 #include <iostream>
 #include <fstream>
+#include <cmath>
 using namespace std;
+
+const int MAX_HISTORY = 10;
+Picture undo_stack[MAX_HISTORY];
+Picture redo_stack[MAX_HISTORY];
+int undo_top = 0;
+int redo_top = 0;
+
+void save_undo(Picture& img) {
+    if (undo_top == MAX_HISTORY) {
+        int i = 1;
+        while (i < MAX_HISTORY) {
+            copy_picture(undo_stack[i], undo_stack[i - 1]);
+            i++;
+        }
+        undo_top = MAX_HISTORY - 1;
+    }
+    copy_picture(img, undo_stack[undo_top]);
+    undo_top++;
+    redo_top = 0;
+}
+
+void undo(Picture& img) {
+    if (undo_top == 0) {
+        cout << "Nothing to undo." << endl;
+        return;
+    }
+    if (redo_top < MAX_HISTORY) {
+        copy_picture(img, redo_stack[redo_top]);
+        redo_top++;
+    }
+    undo_top--;
+    copy_picture(undo_stack[undo_top], img);
+    cout << "Undo applied." << endl;
+}
+
+void redo(Picture& img) {
+    if (redo_top == 0) {
+        cout << "Nothing to redo." << endl;
+        return;
+    }
+    if (undo_top < MAX_HISTORY) {
+        copy_picture(img, undo_stack[undo_top]);
+        undo_top++;
+    }
+    redo_top--;
+    copy_picture(redo_stack[redo_top], img);
+    cout << "Redo applied." << endl;
+}
 
 void red(Picture &img){
     int row = 0;
@@ -177,10 +226,7 @@ void triangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, uns
 }
 
 void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
-    int sq_r = (((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1))), radius = 0;
-    while (((radius + 1) * (radius + 1)) <= sq_r) {
-        radius++;
-    }
+    int radius = sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
 
     if (radius == 0) {
         set_pixel(img, x1, y1, r, g, b);
@@ -212,7 +258,10 @@ void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned 
     }
 }
 
-void shape(Picture& img, int type, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b){
+void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b){
+    int type;
+    cout << "1: Line    2: Rectangle    3: Triangle\n4: Circle   5: Arc\nEnter your selection: ";
+    cin >> type; 
     if (type == 1) {
         line(img, x1, y1, x2, y2, r, g, b);
     }
@@ -232,6 +281,23 @@ void shape(Picture& img, int type, int x1, int y1, int x2, int y2, int x3, int y
         cout << "Invalid type" << endl;
     }
 }
+
+void copy_picture(Picture& img, Picture& copy) {
+    copy.W = img.W;
+    copy.H = img.H;
+    int r = 0;
+    while (r < img.H) {
+        int c = 0;
+        while (c < img.W) {
+            copy.pic[r][c][0] = img.pic[r][c][0];
+            copy.pic[r][c][1] = img.pic[r][c][1];
+            copy.pic[r][c][2] = img.pic[r][c][2];
+            c++;
+        }
+        r++;
+    }
+}
+
 
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
