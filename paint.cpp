@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | C: crop image | I: line | W: rectangle | S: triangle | O: circle| L: load image | S: save image | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | L: load image | S: save image | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
     while (display(img, 60)) {
@@ -65,7 +65,7 @@ int main() {
         }
         if (is_key_pressed('L')) {
             load_bmp("input.bmp", img);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1;
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
         if (is_key_pressed('S')) {
             save_bmp("output.bmp", img);
@@ -124,7 +124,7 @@ int main() {
                 y2 = img.H - 1;
             }
             crop(img, x1, y1, x2, y2);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1;
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
         if (is_key_pressed('I')) {
             line(img, x1, y1, x2, y2, 0, 0, 0);
@@ -134,7 +134,7 @@ int main() {
             rectangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Rectangle created" << endl;
         }
-        if (is_key_pressed('S')){
+        if (is_key_pressed('V')){
             triangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Triangle created" << endl;
         }
@@ -145,6 +145,12 @@ int main() {
         if (is_key_pressed('A')) {
             arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
             cout << "Arc created" << endl;
+        }
+        if (is_key_pressed('E')) {
+            int type;
+            cout << "1: Line    2: Rectangle    3: Triangle\n4: Circle   5: Arc\nEnter your selection: ";
+            cin >> type; 
+            shape(img, type, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
     }
 

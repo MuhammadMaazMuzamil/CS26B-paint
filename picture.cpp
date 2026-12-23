@@ -212,6 +212,27 @@ void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned 
     }
 }
 
+void shape(Picture& img, int type, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b){
+    if (type == 1) {
+        line(img, x1, y1, x2, y2, r, g, b);
+    }
+    else if (type == 2) {
+        rectangle(img, x1, y1, x2, y2, r, g, b);
+    }
+    else if (type == 3) {
+        triangle(img, x1, y1, x2, y2, r, g, b);
+    }
+    else if (type == 4) {
+        circle(img, x1, y1, x2, y2, r, g, b);
+    }
+    else if (type == 5) {
+        arc(img, x1, y1, x2, y2, x3, y3, r, g, b);
+    }
+    else {
+        cout << "Invalid type" << endl;
+    }
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
