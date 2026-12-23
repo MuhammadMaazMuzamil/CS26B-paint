@@ -176,6 +176,10 @@ int main() {
             save_undo(img);
             frame(img, 0, 0, 0);
         }
+        if (is_key_pressed('X')) {
+            save_undo(img);
+            stretch(img, 700, 700);
+        }
     }
 
     return 0; 

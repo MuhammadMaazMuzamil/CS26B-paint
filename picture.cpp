@@ -345,6 +345,34 @@ void frame(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
     cout << "Frame applied." << endl;
 }
 
+void stretch(Picture& img, int newW, int newH) {
+    if (newW <= 0 || newH <= 0 || newW > 1000 || newH > 1000) {
+        cout << "Invalid dimensions (must be 1 to 1000)." << endl;
+        return;
+    }
+
+    static Picture temp;
+    temp.W = newW;
+    temp.H = newH;
+
+    int row = 0;
+    while (row < newH) {
+        int src_row = (row * img.H) / newH;
+        int col = 0;
+        while (col < newW) {
+            int src_col = (col * img.W) / newW;
+            temp.pic[row][col][0] = img.pic[src_row][src_col][0];
+            temp.pic[row][col][1] = img.pic[src_row][src_col][1];
+            temp.pic[row][col][2] = img.pic[src_row][src_col][2];
+            col++;
+        }
+        row++;
+    }
+
+    copy_picture(temp, img);
+    cout << "Image stretched to " << newW << "x" << newH << "." << endl;
+}
+
 bool load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
