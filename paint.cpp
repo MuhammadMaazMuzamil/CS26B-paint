@@ -23,7 +23,7 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
     while (display(img, 60)) {
@@ -186,6 +186,14 @@ int main() {
             save_undo(img);
             scale(img, 1.5);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
+        }
+        if (is_key_pressed('N')) {
+            char msg[100];
+            cout << "Enter text: ";
+            cin >> ws;
+            cin.getline(msg, 100);
+            save_undo(img);
+            text(img, x1, y1, msg, 3, 0, 0, 0);
         }
     }
 

@@ -33,6 +33,9 @@ void frame(Picture& img, unsigned char r, unsigned char g, unsigned char b);
 void stretch(Picture& img, int newW, int newH);
 void scale(Picture& img, double factor);
 
+void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, unsigned char g, unsigned char b);
+void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, unsigned char g, unsigned char b);
+
 bool load_bmp(const char* filename, Picture& img);
 bool save_bmp(const char* filename, Picture& img);
 
