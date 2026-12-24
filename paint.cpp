@@ -5,10 +5,45 @@
 #include <iostream>
 using namespace std;
 
+Picture canvas;
+Picture screen;
+const int WIN_W = 900, WIN_H = 650, TOP_H = 50, SIDE_W = 180;
+
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
+void fill_rectangle (Picture& pic, int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b) {
+    int row = y;
+    while (row < y + h) {
+        int col = x;
+        while (col < x + w) {
+            set_pixel(pic, col, row, r, g, b);
+            col++;
+        }
+        row++;
+    }
+}
+
+void draw_canvas(Picture& img, Picture& screen, int img_x, int img_y) {
+    int row = 0;
+    while (row < img.H) {
+        int col = 0;
+        while (col < img.W) {
+            if (img_x + col >= SIDE_W && img_x + col < WIN_W && img_y + row >= TOP_H && img_y + row < WIN_H) {
+                screen.pic[img_y + row][img_x + col][0] = img.pic[row][col][0];
+                screen.pic[img_y + row][img_x + col][1] = img.pic[row][col][1];
+                screen.pic[img_y + row][img_x + col][2] = img.pic[row][col][2];
+            }
+            col++;
+        }
+        row++;
+    }
+}
+
 int main() {
-    img.W = 400;
+    screen.W = WIN_W;
+    screen.H = WIN_H;
+
+    img.W = 400; 
     img.H = 300;
 
     int y = 0;
@@ -26,31 +61,46 @@ int main() {
     cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
-    while (display(img, 60)) {
+    while (display(screen, 60)) {
+        int area_w = WIN_W - SIDE_W;
+        int area_h = WIN_H - TOP_H;
+        int img_x = SIDE_W + (area_w - img.W) / 2;
+        int img_y = TOP_H + (area_h - img.H) / 2;
+
+        fill_rectangle(screen, SIDE_W, TOP_H, WIN_W - SIDE_W, WIN_H - TOP_H, 24, 26, 32);
+        draw_canvas(img, screen, img_x, img_y);
+        fill_rectangle(screen, 0, TOP_H, SIDE_W, WIN_H - TOP_H, 36, 40, 48);
+        fill_rectangle(screen, SIDE_W, TOP_H, 1, WIN_H - TOP_H, 65, 72, 86);
+        fill_rectangle(screen, 0, 0, WIN_W, TOP_H, 36, 40, 48);
+        fill_rectangle(screen, 0, TOP_H, WIN_W, 1, 65, 72, 86);
+
+        Position pos = get_mouse_pos();
+        int mx = pos.x - img_x;
+        int my = pos.y - img_y;
+        bool in_canvas = (mx >= 0 && mx < img.W && my >= 0 && my < img.H);
+
+
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
 
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) {
-            Position pos = get_mouse_pos();
-            cout << "Clicked at " << pos.x << ", " << pos.y
+        if (in_canvas && is_mouse_left_pressed()) {
+            cout << "Clicked at " << mx << ", " << my
                 << " after " << get_time() << " seconds\n";
             save_undo(img);
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
-            Position pos = get_mouse_pos();
-
+        if (in_canvas && is_mouse_left_down()) {
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             int dy = -2;
             while (dy <= 2) {
                 int dx = -2;
                 while (dx <= 2) {
-                    int px = pos.x + dx;
-                    int py = pos.y + dy;
+                    int px = mx + dx;
+                    int py = my + dy;
                     if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
                         img.pic[py][px][0] = 255;
                         img.pic[py][px][1] = 255;
