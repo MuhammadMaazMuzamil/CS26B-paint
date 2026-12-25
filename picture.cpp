@@ -996,7 +996,6 @@ void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, uns
         }
         i++;
     }
-    cout << "Text drawn." << endl;
 }
 
 bool load_bmp(const char* filename, Picture& img) {

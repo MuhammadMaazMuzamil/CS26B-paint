@@ -5,7 +5,11 @@
 #include <iostream>
 using namespace std;
 
-Picture canvas;
+struct Button {
+    int x, y, w, h;
+    const char* label;
+};
+
 Picture screen;
 const int WIN_W = 900, WIN_H = 650, TOP_H = 50, SIDE_W = 180;
 
@@ -39,6 +43,23 @@ void draw_canvas(Picture& img, Picture& screen, int img_x, int img_y) {
     }
 }
 
+bool draw_button(Picture& screen, Button& btn, Position pos, bool clicked, bool active) {
+    bool hover = (pos.x >= btn.x && pos.x < btn.x + btn.w && pos.y >= btn.y && pos.y < btn.y + btn.h);
+    if (active || hover) {
+        fill_rectangle(screen, btn.x, btn.y, btn.w, btn.h, 46, 98, 168);
+    }
+    else {
+        fill_rectangle(screen, btn.x, btn.y, btn.w, btn.h, 48, 54, 66);
+    }
+    fill_rectangle(screen, btn.x, btn.y, 1, btn.h, 65, 72, 86);
+    fill_rectangle(screen, btn.x, btn.y, btn.w, 1, 65, 72, 86);
+    fill_rectangle(screen, btn.x, btn.y + btn.h - 1, btn.w, 1, 65, 72, 86);
+    fill_rectangle(screen, btn.x + btn.w - 1, btn.y, 1, btn.h, 65, 72, 86);
+
+    text(screen, btn.x+8, btn.y+8, (char*)btn.label, 1, 230, 234, 240);
+    return hover && clicked;
+}
+
 int main() {
     screen.W = WIN_W;
     screen.H = WIN_H;
@@ -61,6 +82,7 @@ int main() {
     cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
+    Button btn_grey = { 12, 10, 80, 30, "GREY" };
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -78,7 +100,12 @@ int main() {
         int mx = pos.x - img_x;
         int my = pos.y - img_y;
         bool in_canvas = (mx >= 0 && mx < img.W && my >= 0 && my < img.H);
-
+        
+        bool clicked = is_mouse_left_pressed();
+        if (draw_button(screen, btn_grey, pos, clicked, false)) {
+            save_undo(img);
+            grey(img);
+        }
 
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
@@ -86,7 +113,7 @@ int main() {
         }
 
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (in_canvas && is_mouse_left_pressed()) {
+        if (in_canvas && clicked) {
             cout << "Clicked at " << mx << ", " << my
                 << " after " << get_time() << " seconds\n";
             save_undo(img);
