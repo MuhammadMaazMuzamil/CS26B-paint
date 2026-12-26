@@ -14,6 +14,7 @@ struct InputBox {
     int x, y, w, h;
     char input[16];
     int len;
+    int max_len;
     bool active;
     bool decimal;
 };
@@ -64,7 +65,7 @@ bool draw_button(Picture& screen, Button& btn, Position pos, bool clicked, bool 
     fill_rectangle(screen, btn.x, btn.y + btn.h - 1, btn.w, 1, 65, 72, 86);
     fill_rectangle(screen, btn.x + btn.w - 1, btn.y, 1, btn.h, 65, 72, 86);
 
-    text(screen, btn.x+8, btn.y+8, (char*)btn.label, 1, 230, 234, 240);
+    text(screen, btn.x+8, btn.y+8, (char*)btn.label, 2, 230, 234, 240);
     return hover && clicked;
 }
 
@@ -76,7 +77,7 @@ void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool cl
     if (box.active) {
         char c = '0';
         while (c <= '9') {
-            if (is_key_pressed(c) && box.len < 14) {
+            if (is_key_pressed(c) && box.len < box.max_len) {
                 box.input[box.len] = c;
                 box.len++;
                 box.input[box.len] = '\0'; 
@@ -84,7 +85,7 @@ void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool cl
             c++;
         }
 
-        if (box.decimal && is_key_pressed('.') && box.len < 14) {
+        if (box.decimal && is_key_pressed('.') && box.len < box.max_len) {
             int i = 0;
             bool already_added = false;
             while (i < box.len) {
@@ -120,7 +121,7 @@ void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool cl
         fill_rectangle(screen, box.x + box.w - 1, box.y, 1, box.h, 65, 72, 86);
         fill_rectangle(screen, box.x, box.y + box.h - 1, box.w, 1, 65, 72, 86);
     }
-    text(screen, box.x + 8, box.y + 8, box.input, 1, 230, 234, 240);
+    text(screen, box.x + 8, box.y + 8, box.input, 2, 230, 234, 240);
 }
 
 double read_number(InputBox& box) {
@@ -166,8 +167,12 @@ int main() {
     cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
-    Button btn_grey = { 12, 10, 80, 30, "GREY" };
-    InputBox box_test = { 104, 10, 96, 30, "", 0, false, true };
+
+    Button btn_load = {12, 10, 65, 30, "LOAD"};
+    Button btn_save = {85, 10, 65, 30, "SAVE"};
+    Button btn_undo = {158, 10, 65, 30, "UNDO"};
+    Button btn_redo = {231, 10, 65, 30, "REDO"};
+
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -187,11 +192,7 @@ int main() {
         bool in_canvas = (mx >= 0 && mx < img.W && my >= 0 && my < img.H);
         
         bool clicked = is_mouse_left_pressed();
-        if (draw_button(screen, btn_grey, pos, clicked, false)) {
-            save_undo(img);
-            grey(img);
-        }
-        update_and_draw_input(screen, box_test, pos, clicked);
+
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
@@ -223,23 +224,23 @@ int main() {
                 dy++;
             }
         }
-        if (is_key_down(341) && is_key_pressed('Z')) {
+        if (draw_button(screen, btn_load, pos, clicked, false) || is_key_pressed('L')) {
+            save_undo(img);
+            load_bmp("input.bmp", img);
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
+        }
+        if (draw_button(screen, btn_save, pos, clicked, false) || is_key_pressed('S')) {
+            save_bmp("output.bmp", img);
+        }
+        if (draw_button(screen, btn_undo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Z'))) {
             undo(img);
         }
-        if (is_key_down(341) && is_key_pressed('Y')) {
+        if (draw_button(screen, btn_redo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Y'))) {
             redo(img);
         }
         if (is_key_pressed('R')) {
             save_undo(img);
             red(img);
-        }
-        if (is_key_pressed('L')) {
-            save_undo(img);
-            load_bmp("input.bmp", img);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
-        }
-        if (is_key_pressed('S')) {
-            save_bmp("output.bmp", img);
         }
         if (is_key_pressed('G')) {
             save_undo(img);
