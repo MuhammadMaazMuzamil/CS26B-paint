@@ -10,6 +10,14 @@ struct Button {
     const char* label;
 };
 
+struct InputBox {
+    int x, y, w, h;
+    char input[16];
+    int len;
+    bool active;
+    bool decimal;
+};
+
 Picture screen;
 const int WIN_W = 900, WIN_H = 650, TOP_H = 50, SIDE_W = 180;
 
@@ -60,6 +68,82 @@ bool draw_button(Picture& screen, Button& btn, Position pos, bool clicked, bool 
     return hover && clicked;
 }
 
+void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool clicked) {
+    if (clicked) {
+        box.active = (pos.x >= box.x && pos.x < box.x + box.w && pos.y >= box.y && pos.y < box.y + box.h);
+    }
+
+    if (box.active) {
+        char c = '0';
+        while (c <= '9') {
+            if (is_key_pressed(c) && box.len < 14) {
+                box.input[box.len] = c;
+                box.len++;
+                box.input[box.len] = '\0'; 
+            }
+            c++;
+        }
+
+        if (box.decimal && is_key_pressed('.') && box.len < 14) {
+            int i = 0;
+            bool already_added = false;
+            while (i < box.len) {
+                if (box.input[i] == '.') {
+                    already_added = true;
+                    break;
+                }
+                i++;
+            }
+            if (!already_added) {
+                box.input[box.len] = '.';
+                box.len++;
+                box.input[box.len] = '\0';
+            }
+        }
+
+        if (is_key_pressed(259) && box.len > 0) {
+            box.len--;
+            box.input[box.len] = '\0';
+        }   
+    }
+
+    fill_rectangle(screen, box.x, box.y, box.w, box.h, 48, 54, 66);
+    if (box.active) {
+        fill_rectangle(screen, box.x, box.y, box.w, 1, 46, 98, 168);
+        fill_rectangle(screen, box.x, box.y, 1, box.h, 46, 98, 168);
+        fill_rectangle(screen, box.x + box.w - 1, box.y, 1, box.h, 46, 98, 168);
+        fill_rectangle(screen, box.x, box.y + box.h - 1, box.w, 1, 46, 98, 168);
+    }
+    else {
+        fill_rectangle(screen, box.x, box.y, box.w, 1, 65, 72, 86);
+        fill_rectangle(screen, box.x, box.y, 1, box.h, 65, 72, 86);
+        fill_rectangle(screen, box.x + box.w - 1, box.y, 1, box.h, 65, 72, 86);
+        fill_rectangle(screen, box.x, box.y + box.h - 1, box.w, 1, 65, 72, 86);
+    }
+    text(screen, box.x + 8, box.y + 8, box.input, 1, 230, 234, 240);
+}
+
+double read_number(InputBox& box) {
+    double val = 0, frac = 0.1;
+    bool after_dot = false;
+
+    int i = 0;
+    while (i < box.len) {
+        if (box.input[i] == '.'){
+            after_dot = true;
+        }
+        else if (!after_dot) {
+            val = val * 10 + (box.input[i] - '0');
+        }
+        else {
+            val += (box.input[i] - '0') * frac;
+            frac *= 0.1;    
+        }
+        i++;
+    }
+    return val;
+}
+
 int main() {
     screen.W = WIN_W;
     screen.H = WIN_H;
@@ -83,6 +167,7 @@ int main() {
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
     Button btn_grey = { 12, 10, 80, 30, "GREY" };
+    InputBox box_test = { 104, 10, 96, 30, "", 0, false, true };
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -106,7 +191,7 @@ int main() {
             save_undo(img);
             grey(img);
         }
-
+        update_and_draw_input(screen, box_test, pos, clicked);
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
