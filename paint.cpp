@@ -152,6 +152,32 @@ double read_number(InputBox& box) {
     return val;
 }
 
+void write_number(InputBox& box, int val) {
+    char rev[16];
+    int len = 0;
+
+    if (val == 0) {
+        box.input[0] = '0';
+        box.input[1] = '\0';
+        box.len = 1;
+        return;
+    }
+
+    while (val > 0 && len < box.max_len) {
+        rev[len] = (val % 10) + '0';
+        val /= 10;
+        len++;
+    }
+
+    int i = 0;
+    while (i < len) {
+        box.input[i] = rev[len - 1 - i];
+        i++;
+    }
+    box.len = len;
+    box.input[len] = '\0';
+}
+
 int main() {
     screen.W = WIN_W;
     screen.H = WIN_H;
@@ -183,10 +209,24 @@ int main() {
     Button btn_red = {12, 60, 65, 30, "RED"};
     Button btn_grey = {94, 60, 65, 30, "GREY"};
     
-    InputBox tint_r = { 12,  120, 48, 30, "", 0, 3, false, false };
-    InputBox tint_g = { 66,  120, 48, 30, "", 0, 3, false, false };
-    InputBox tint_b = { 120, 120, 48, 30, "", 0, 3, false, false };
-    Button btn_tint = { 12,  158, 156, 30, "TINT" };
+    InputBox tint_r = {12, 120, 48, 30, "", 0, 3, false, false};
+    InputBox tint_g = {66, 120, 48, 30, "", 0, 3, false, false};
+    InputBox tint_b = {120, 120, 48, 30, "", 0, 3, false, false};
+    Button btn_tint = {12, 158, 156, 30, "TINT"};
+
+    InputBox stretch_x = {12, 216, 74, 30, "", 0, 4, false, false};
+    InputBox stretch_y = {94, 216, 74, 30, "", 0, 4, false, false};
+    Button btn_stretch = {12, 254, 156, 30, "STRETCH"};
+    write_number(stretch_x, img.W);
+    write_number(stretch_y, img.H);
+    
+    InputBox scale_fact = {12, 292, 74, 30, "", 0, 5, false, true};
+    Button btn_scale = {94, 292, 74, 30, "SCALE"};
+
+    Button btn_mirror = {12, 330, 156, 30, "MIRROR"};
+
+    Button btn_border = {12, 368, 156, 30, "BORDER"};
+    Button btn_frame = {12, 406, 156, 30, "FRAME"};
 
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
@@ -239,19 +279,26 @@ int main() {
                 dy++;
             }
         }
+        
         if (draw_button(screen, btn_load, pos, clicked, false) || is_key_pressed('L')) {
             save_undo(img);
             load_bmp("input.bmp", img);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
+            write_number(stretch_x, img.W);
+            write_number(stretch_y, img.H);
         }
         if (draw_button(screen, btn_save, pos, clicked, false) || is_key_pressed('S')) {
             save_bmp("output.bmp", img);
         }
         if (draw_button(screen, btn_undo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Z'))) {
             undo(img);
+            write_number(stretch_x, img.W);
+            write_number(stretch_y, img.H);
         }
         if (draw_button(screen, btn_redo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Y'))) {
             redo(img);
+            write_number(stretch_x, img.W);
+            write_number(stretch_y, img.H);
         }
 
         if (draw_button(screen, btn_red, pos, clicked, false) || is_key_pressed('R')) {
@@ -274,10 +321,39 @@ int main() {
             tint(img, (int)read_number(tint_r), (int)read_number(tint_g), (int)read_number(tint_b));
         }
 
-        if (is_key_pressed('M')) {
+        text(screen, 46,  196, (char*)"X", 2, 200, 205, 215);
+        text(screen, 126,  196, (char*)"Y", 2, 200, 205, 215);
+        update_and_draw_input(screen, stretch_x, pos, clicked);
+        update_and_draw_input(screen, stretch_y, pos, clicked);
+        if (draw_button(screen, btn_stretch, pos, clicked, false) || is_key_pressed('X')) {
+            save_undo(img);
+            stretch(img, (int)read_number(stretch_x), (int)read_number(stretch_y));
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
+        }
+    
+        update_and_draw_input(screen, scale_fact, pos, clicked);
+        if (draw_button(screen, btn_scale, pos, clicked, false) || is_key_pressed('K')){
+            save_undo(img);
+            scale(img, read_number(scale_fact));
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
+        }
+        if (draw_button(screen, btn_mirror, pos, clicked, false) || is_key_pressed('M')) {
             save_undo(img);
             mirror(img);
         }
+
+        if (draw_button(screen, btn_border, pos, clicked, false) || is_key_pressed('B')){
+            save_undo(img);
+            border(img, 0, 0, 0);
+        }
+        if (draw_button(screen, btn_frame, pos, clicked, false) || is_key_pressed('F')){
+            save_undo(img);
+            frame(img, 0, 0, 0);
+            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
+            write_number(stretch_x, img.W);
+            write_number(stretch_y, img.H);
+        }
+
         if (is_key_pressed('1')) {
             Position pos = get_mouse_pos();
             x1 = pos.x;
@@ -322,6 +398,8 @@ int main() {
             save_undo(img);
             crop(img, x1, y1, x2, y2);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
+            write_number(stretch_x, img.W);
+            write_number(stretch_y, img.H);
         }
         if (is_key_pressed('I')) {
             save_undo(img);
@@ -351,25 +429,6 @@ int main() {
         if (is_key_pressed('E')) {
             save_undo(img);
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
-        }
-        if (is_key_pressed('B')){
-            save_undo(img);
-            border(img, 0, 0, 0);
-        }
-        if (is_key_pressed('F')){
-            save_undo(img);
-            frame(img, 0, 0, 0);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
-        }
-        if (is_key_pressed('X')) {
-            save_undo(img);
-            stretch(img, 700, 700);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
-        }
-        if (is_key_pressed('K')){
-            save_undo(img);
-            scale(img, 1.5);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
         if (is_key_pressed('N')) {
             char msg[100];

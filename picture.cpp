@@ -6,7 +6,7 @@
 #include <cmath>
 using namespace std;
 
-const int FONT[62][7][5] = {
+const int FONT[63][7][5] = {
     {
         {1, 1, 1, 1, 1},
         {1, 0, 0, 0, 1},
@@ -564,6 +564,15 @@ const int FONT[62][7][5] = {
         {0, 0, 1, 0, 0},
         {0, 1, 0, 0, 0},
         {1, 1, 1, 1, 1}
+    },
+    {
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 1, 1, 0, 0},
+        {0, 1, 1, 0, 0}
     }
 };
 
@@ -950,11 +959,17 @@ void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, un
     int index = -1;
     if (c >= '0' && c <= '9') {
         index = c - '0';
-    } else if (c >= 'A' && c <= 'Z') {
+    } 
+    else if (c >= 'A' && c <= 'Z') {
         index = 10 + (c - 'A');
-    } else if (c >= 'a' && c <= 'z') {
+    } 
+    else if (c >= 'a' && c <= 'z') {
         index = 36 + (c - 'a');
-    } else {
+    }
+    else if (c == '.') {
+        index = 62;
+    }
+    else {
         return;
     }
 
