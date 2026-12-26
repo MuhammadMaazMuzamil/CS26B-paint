@@ -65,7 +65,14 @@ bool draw_button(Picture& screen, Button& btn, Position pos, bool clicked, bool 
     fill_rectangle(screen, btn.x, btn.y + btn.h - 1, btn.w, 1, 65, 72, 86);
     fill_rectangle(screen, btn.x + btn.w - 1, btn.y, 1, btn.h, 65, 72, 86);
 
-    text(screen, btn.x+8, btn.y+8, (char*)btn.label, 2, 230, 234, 240);
+    int len = 0;
+    while (btn.label[len] != '\0') {
+        len++;
+    }
+    int textx = btn.x + (btn.w - len * 12) / 2;
+    int texty = btn.y + (btn.h - 16) / 2;
+
+    text(screen, textx, texty, (char*)btn.label, 2, 230, 234, 240);
     return hover && clicked;
 }
 
@@ -173,6 +180,14 @@ int main() {
     Button btn_undo = {158, 10, 65, 30, "UNDO"};
     Button btn_redo = {231, 10, 65, 30, "REDO"};
 
+    Button btn_red = {12, 60, 65, 30, "RED"};
+    Button btn_grey = {94, 60, 65, 30, "GREY"};
+    
+    InputBox tint_r = { 12,  120, 48, 30, "", 0, 3, false, false };
+    InputBox tint_g = { 66,  120, 48, 30, "", 0, 3, false, false };
+    InputBox tint_b = { 120, 120, 48, 30, "", 0, 3, false, false };
+    Button btn_tint = { 12,  158, 156, 30, "TINT" };
+
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -238,21 +253,27 @@ int main() {
         if (draw_button(screen, btn_redo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Y'))) {
             redo(img);
         }
-        if (is_key_pressed('R')) {
+
+        if (draw_button(screen, btn_red, pos, clicked, false) || is_key_pressed('R')) {
             save_undo(img);
             red(img);
         }
-        if (is_key_pressed('G')) {
+        if (draw_button(screen, btn_grey, pos, clicked, false) || is_key_pressed('G')) {
             save_undo(img);
             grey(img);
         }
-        if (is_key_pressed('T')) {
-            int r, g, b;
-            cout << "Enter tint values (r g b): ";
-            cin >> r >> g >> b;
+        
+        text(screen, 32,  100, (char*)"R", 2, 200, 205, 215);
+        text(screen, 86,  100, (char*)"G", 2, 200, 205, 215);
+        text(screen, 140, 100, (char*)"B", 2, 200, 205, 215);
+        update_and_draw_input(screen, tint_r, pos, clicked);
+        update_and_draw_input(screen, tint_g, pos, clicked);
+        update_and_draw_input(screen, tint_b, pos, clicked);
+        if (draw_button(screen, btn_tint, pos, clicked, false) || is_key_pressed('T')) {
             save_undo(img);
-            tint(img, r, g, b);
+            tint(img, (int)read_number(tint_r), (int)read_number(tint_g), (int)read_number(tint_b));
         }
+
         if (is_key_pressed('M')) {
             save_undo(img);
             mirror(img);
