@@ -12,11 +12,12 @@ struct Button {
 
 struct InputBox {
     int x, y, w, h;
-    char input[16];
+    char input[64];
     int len;
     int max_len;
     bool active;
     bool decimal;
+    bool text;
 };
 
 Picture screen;
@@ -113,6 +114,30 @@ void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool cl
             box.len--;
             box.input[box.len] = '\0';
         }   
+
+        if (box.text) {
+            bool shift = is_key_down(340) || is_key_down(344);
+            char c = 'A';
+            while (c <= 'Z') {
+                if (is_key_pressed(c) && box.len < box.max_len) {
+                    if (shift) {
+                        box.input[box.len] = c;
+                    }
+                    else {
+                        box.input[box.len] = c + 32;
+                    }
+                    box.len++;
+                    box.input[box.len] = '\0';
+                }
+                c++;
+            }
+
+            if (is_key_pressed(' ') && box.len < box.max_len) {
+                box.input[box.len] = ' ';
+                box.len++;
+                box.input[box.len] = '\0';
+            }
+        }
     }
 
     fill_rectangle(screen, box.x, box.y, box.w, box.h, 48, 54, 66);
@@ -206,21 +231,24 @@ int main() {
     Button btn_undo = {158, 10, 65, 30, "UNDO"};
     Button btn_redo = {231, 10, 65, 30, "REDO"};
 
+    InputBox text_box = {320, 10, 260, 30, "", 0, 20, false, true, true};
+    Button btn_text = {588, 10, 65, 30, "TEXT"};
+
     Button btn_red = {12, 60, 65, 30, "RED"};
     Button btn_grey = {94, 60, 65, 30, "GREY"};
     
-    InputBox tint_r = {12, 120, 48, 30, "", 0, 3, false, false};
-    InputBox tint_g = {66, 120, 48, 30, "", 0, 3, false, false};
-    InputBox tint_b = {120, 120, 48, 30, "", 0, 3, false, false};
+    InputBox tint_r = {12, 120, 48, 30, "", 0, 3, false, false, false};
+    InputBox tint_g = {66, 120, 48, 30, "", 0, 3, false, false, false};
+    InputBox tint_b = {120, 120, 48, 30, "", 0, 3, false, false, false};
     Button btn_tint = {12, 158, 156, 30, "TINT"};
 
-    InputBox stretch_x = {12, 216, 74, 30, "", 0, 4, false, false};
-    InputBox stretch_y = {94, 216, 74, 30, "", 0, 4, false, false};
+    InputBox stretch_x = {12, 216, 74, 30, "", 0, 4, false, false, false};
+    InputBox stretch_y = {94, 216, 74, 30, "", 0, 4, false, false, false};
     Button btn_stretch = {12, 254, 156, 30, "STRETCH"};
     write_number(stretch_x, img.W);
     write_number(stretch_y, img.H);
     
-    InputBox scale_fact = {12, 292, 74, 30, "", 0, 5, false, true};
+    InputBox scale_fact = {12, 292, 74, 30, "", 0, 5, false, true, false};
     Button btn_scale = {94, 292, 74, 30, "SCALE"};
 
     Button btn_mirror = {12, 330, 156, 30, "MIRROR"};
@@ -236,8 +264,6 @@ int main() {
 
     Button btn_circ = {12, 520, 74, 30, "CIRC"};
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
-
-    Button btn_text = {12, 558, 156, 30, "TEXT"};
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -257,9 +283,10 @@ int main() {
         bool in_canvas = (mx >= 0 && mx < img.W && my >= 0 && my < img.H);
         
         bool clicked = is_mouse_left_pressed();
+        bool typing = text_box.active;
 
         // is_key_pressed: true only ONCE per key press
-        if (is_key_pressed('Q')) {
+        if (!typing && is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
 
@@ -290,32 +317,32 @@ int main() {
             }
         }
         
-        if (draw_button(screen, btn_load, pos, clicked, false) || is_key_pressed('L')) {
+        if (draw_button(screen, btn_load, pos, clicked, false) || (!typing && is_key_pressed('L'))) {
             save_undo(img);
             load_bmp("input.bmp", img);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
-        if (draw_button(screen, btn_save, pos, clicked, false) || is_key_pressed('S')) {
+        if (draw_button(screen, btn_save, pos, clicked, false) || (!typing && is_key_pressed('S'))) {
             save_bmp("output.bmp", img);
         }
-        if (draw_button(screen, btn_undo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Z'))) {
+        if (draw_button(screen, btn_undo, pos, clicked, false) || (!typing && is_key_down(341) && is_key_pressed('Z'))) {
             undo(img);
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
-        if (draw_button(screen, btn_redo, pos, clicked, false) || (is_key_down(341) && is_key_pressed('Y'))) {
+        if (draw_button(screen, btn_redo, pos, clicked, false) || (!typing && is_key_down(341) && is_key_pressed('Y'))) {
             redo(img);
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
 
-        if (draw_button(screen, btn_red, pos, clicked, false) || is_key_pressed('R')) {
+        if (draw_button(screen, btn_red, pos, clicked, false) || (!typing && is_key_pressed('R'))) {
             save_undo(img);
             red(img);
         }
-        if (draw_button(screen, btn_grey, pos, clicked, false) || is_key_pressed('G')) {
+        if (draw_button(screen, btn_grey, pos, clicked, false) || (!typing && is_key_pressed('G'))) {
             save_undo(img);
             grey(img);
         }
@@ -326,7 +353,7 @@ int main() {
         update_and_draw_input(screen, tint_r, pos, clicked);
         update_and_draw_input(screen, tint_g, pos, clicked);
         update_and_draw_input(screen, tint_b, pos, clicked);
-        if (draw_button(screen, btn_tint, pos, clicked, false) || is_key_pressed('T')) {
+        if (draw_button(screen, btn_tint, pos, clicked, false) || (!typing && is_key_pressed('T'))) {
             save_undo(img);
             tint(img, (int)read_number(tint_r), (int)read_number(tint_g), (int)read_number(tint_b));
         }
@@ -335,28 +362,28 @@ int main() {
         text(screen, 126,  196, (char*)"Y", 2, 200, 205, 215);
         update_and_draw_input(screen, stretch_x, pos, clicked);
         update_and_draw_input(screen, stretch_y, pos, clicked);
-        if (draw_button(screen, btn_stretch, pos, clicked, false) || is_key_pressed('X')) {
+        if (draw_button(screen, btn_stretch, pos, clicked, false) || (!typing && is_key_pressed('X'))) {
             save_undo(img);
             stretch(img, (int)read_number(stretch_x), (int)read_number(stretch_y));
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
     
         update_and_draw_input(screen, scale_fact, pos, clicked);
-        if (draw_button(screen, btn_scale, pos, clicked, false) || is_key_pressed('K')){
+        if (draw_button(screen, btn_scale, pos, clicked, false) || (!typing && is_key_pressed('K'))){
             save_undo(img);
             scale(img, read_number(scale_fact));
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
-        if (draw_button(screen, btn_mirror, pos, clicked, false) || is_key_pressed('M')) {
+        if (draw_button(screen, btn_mirror, pos, clicked, false) || (!typing && is_key_pressed('M'))) {
             save_undo(img);
             mirror(img);
         }
 
-        if (draw_button(screen, btn_border, pos, clicked, false) || is_key_pressed('B')){
+        if (draw_button(screen, btn_border, pos, clicked, false) || (!typing && is_key_pressed('B'))){
             save_undo(img);
             border(img, 0, 0, 0);
         }
-        if (draw_button(screen, btn_frame, pos, clicked, false) || is_key_pressed('F')){
+        if (draw_button(screen, btn_frame, pos, clicked, false) || (!typing && is_key_pressed('F'))){
             save_undo(img);
             frame(img, 0, 0, 0);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
@@ -364,25 +391,25 @@ int main() {
             write_number(stretch_y, img.H);
         }
 
-        if (is_key_pressed('1')) {
+        if (!typing && is_key_pressed('1')) {
             Position pos = get_mouse_pos();
             x1 = mx;
             y1 = my;
             cout << "First corner set to (" << x1 << ", " << y1 << ")" << endl;
         }
-        if (is_key_pressed('2')) {
+        if (!typing && is_key_pressed('2')) {
             Position pos = get_mouse_pos();
             x2 = mx;
             y2 = my;
             cout << "Second corner set to (" << x2 << ", " << y2 << ")" << endl;
         }
-        if (is_key_pressed('3')) {
+        if (!typing && is_key_pressed('3')) {
             Position pos = get_mouse_pos();
             x3 = mx;
             y3 = my;
             cout << "Third corner set to (" << x3 << ", " << y3 << ")" << endl;
         }
-        if (draw_button(screen, btn_crop, pos, clicked, false) || is_key_pressed('C')) {
+        if (draw_button(screen, btn_crop, pos, clicked, false) || (!typing && is_key_pressed('C'))) {
             if (x1>x2){
                 int temp = x1;
                 x1 = x2;
@@ -411,42 +438,42 @@ int main() {
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
-        if (draw_button(screen, btn_line, pos, clicked, false) || is_key_pressed('I')) {
+        if (draw_button(screen, btn_line, pos, clicked, false) || (!typing && is_key_pressed('I'))) {
             save_undo(img);
             line(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Line created" << endl;
         }
-        if (draw_button(screen, btn_rect, pos, clicked, false) || is_key_pressed('W')){
+        if (draw_button(screen, btn_rect, pos, clicked, false) || (!typing && is_key_pressed('W'))){
             save_undo(img);
             rectangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Rectangle created" << endl;
         }
-        if (draw_button(screen, btn_tri, pos, clicked, false) || is_key_pressed('V')){
+        if (draw_button(screen, btn_tri, pos, clicked, false) || (!typing && is_key_pressed('V'))){
             save_undo(img);
             triangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Triangle created" << endl;
         }
-        if (draw_button(screen, btn_circ, pos, clicked, false) || is_key_pressed('O')){
+        if (draw_button(screen, btn_circ, pos, clicked, false) || (!typing && is_key_pressed('O'))){
             save_undo(img);
             circle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Circle created" << endl;
         }
-        if (draw_button(screen, btn_arc, pos, clicked, false) || is_key_pressed('A')) {
+        if (draw_button(screen, btn_arc, pos, clicked, false) || (!typing && is_key_pressed('A'))) {
             save_undo(img);
             arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
             cout << "Arc created" << endl;
         }
-        if (is_key_pressed('E')) {
+        if (!typing && is_key_pressed('E')) {
             save_undo(img);
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
-        if (draw_button(screen, btn_text, pos, clicked, false) || is_key_pressed('N')) {
-            char msg[100];
-            cout << "Enter text: ";
-            cin >> ws;
-            cin.getline(msg, 100);
-            save_undo(img);
-            text(img, x1, y1, msg, 3, 0, 0, 0);
+
+        update_and_draw_input(screen, text_box, pos, clicked);
+        if (draw_button(screen, btn_text, pos, clicked, false) || (!typing && is_key_pressed('N'))) {
+            if (text_box.len > 0) {
+                save_undo(img);
+                text(img, x1, y1, text_box.input, 3, 0, 0, 0);
+            }
         }
     }
 
