@@ -6,7 +6,7 @@
 #include <cmath>
 using namespace std;
 
-const int FONT[63][7][5] = {
+const int FONT[65][7][5] = {
     {
         {1, 1, 1, 1, 1},
         {1, 0, 0, 0, 1},
@@ -573,6 +573,24 @@ const int FONT[63][7][5] = {
         {0, 0, 0, 0, 0},
         {0, 1, 1, 0, 0},
         {0, 1, 1, 0, 0}
+    },
+    {
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {1, 1, 1, 1, 1},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {1, 1, 1, 1, 1}
     }
 };
 
@@ -849,7 +867,29 @@ void crop(Picture& img, int x1, int y1, int x2, int y2) {
         cout << "Invalid crop coordinates." << endl;
         return;
     }
-
+    if (x1 > x2){
+        int temp = x1;
+        x1 = x2;
+        x2 = temp;
+    }
+    if (y1 > y2){
+        int temp = y1;
+        y1 = y2;
+        y2 = temp;
+    }
+    if (x1 < 0) {
+        x1 = 0;
+    }
+    if (y1 < 0) {
+        y1 = 0;
+    }
+    if (x2 >= img.W) {
+        x2 = img.W - 1;
+    }
+    if (y2 >= img.H) {
+        y2 = img.H - 1;
+    }
+    
     int newWidth = x2 - x1 + 1;
     int newHeight = y2 - y1 + 1;
 
@@ -968,6 +1008,12 @@ void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, un
     }
     else if (c == '.') {
         index = 62;
+    }
+    else if (c == '-') {
+        index = 63;
+    }
+    else if (c == '_') {
+        index = 64;
     }
     else {
         return;

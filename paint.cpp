@@ -137,6 +137,18 @@ void update_and_draw_input(Picture& screen, InputBox& box, Position pos, bool cl
                 box.len++;
                 box.input[box.len] = '\0';
             }
+            
+            if (is_key_pressed('-') && !shift && box.len < box.max_len) {
+                box.input[box.len] = '-';
+                box.len++;
+                box.input[box.len] = '\0';
+            }
+
+            if (is_key_pressed('-') && shift && box.len < box.max_len) {
+                box.input[box.len] = '_';
+                box.len++;
+                box.input[box.len] = '\0';
+            }
         }
     }
 
@@ -285,6 +297,11 @@ int main() {
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
     
     Button btn_brush = {12, 558, 156, 30, "BRUSH"};
+    //0=closed, 1=load, 2=save
+    int dialog_mode = 0;
+    InputBox file_box = {310, 300, 280, 30, "input.bmp", 9, 24, false, true, true};
+    Button btn_dlg_ok = {310, 345, 130, 30, "OK"};
+    Button btn_dlg_cancel = {460, 345, 130, 30, "Cancel"};
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -334,7 +351,7 @@ int main() {
         fill_rectangle(screen, 0, TOP_H, WIN_W, 1, 65, 72, 86);
         
         bool clicked = is_mouse_left_pressed();
-        bool typing = text_box.active;
+        bool typing = text_box.active || (dialog_mode != 0);
 
         if (tool == 0 || (tool >= 2 && tool <= 7)) {
             if (draw_color(screen, 675, 5, 22, 18, 0, 0, 0, pos, clicked, r == 0 && g == 0 && b == 0)) {
@@ -420,7 +437,7 @@ int main() {
             tool = 7;
         }
 
-        if (in_canvas && clicked) {
+        if (dialog_mode == 0 && in_canvas && clicked) {
             if (tool == 0) {
                 save_undo(img);
             }
@@ -452,7 +469,7 @@ int main() {
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (tool == 0 && in_canvas && is_mouse_left_down()) {
+        if (dialog_mode == 0 && tool == 0 && in_canvas && is_mouse_left_down()) {
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             int dy = -2;
             while (dy <= 2) {
@@ -477,28 +494,6 @@ int main() {
             dragging = false;
 
             if (tool == 1) {
-                if (x1 > x2){
-                    int temp = x1;
-                    x1 = x2;
-                    x2 = temp;
-                }
-                if (y1 > y2){
-                    int temp = y1;
-                    y1 = y2;
-                    y2 = temp;
-                }
-                if (x1 < 0) {
-                    x1 = 0;
-                }
-                if (y1 < 0) {
-                    y1 = 0;
-                }
-                if (x2 >= img.W) {
-                    x2 = img.W - 1;
-                }
-                if (y2 >= img.H) {
-                    y2 = img.H - 1;
-                }
                 save_undo(img);
                 crop(img, x1, y1, x2, y2);
                 write_number(stretch_x, img.W);
@@ -527,16 +522,18 @@ int main() {
             }
         }
 
+        bool just_opened = false;
         if (draw_button(screen, btn_load, pos, clicked, false) || (!typing && is_key_pressed('L'))) {
-            save_undo(img);
-            load_bmp("input.bmp", img);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
-            write_number(stretch_x, img.W);
-            write_number(stretch_y, img.H);
+            dialog_mode = 1;
+            file_box.active = true;
+            just_opened = true;
         }
         if (draw_button(screen, btn_save, pos, clicked, false) || (!typing && is_key_pressed('S'))) {
-            save_bmp("output.bmp", img);
+            dialog_mode = 2;
+            file_box.active = true;
+            just_opened = true;
         }
+
         if (draw_button(screen, btn_undo, pos, clicked, false) || (!typing && is_key_down(341) && is_key_pressed('Z'))) {
             undo(img);
             write_number(stretch_x, img.W);
@@ -606,6 +603,43 @@ int main() {
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
 
+        if (dialog_mode != 0) {
+            fill_rectangle(screen, 280, 250, 340, 145, 36, 40, 48);
+            fill_rectangle(screen, 280, 250, 340, 2, 46, 98, 168);
+            fill_rectangle(screen, 280, 393, 340, 2, 46, 98, 168);
+            fill_rectangle(screen, 280, 250, 2, 145, 46, 98, 168);
+            fill_rectangle(screen, 618, 250, 2, 145, 46, 98, 168);
+
+            if (dialog_mode == 1) {
+                text(screen, 310, 268, (char*)"Load BMP File:", 2, 230, 234, 240);
+            } else {
+                text(screen, 310, 268, (char*)"Save BMP File:", 2, 230, 234, 240);
+            }
+
+            if (!just_opened) {
+                update_and_draw_input(screen, file_box, pos, clicked);
+            }
+
+            if (draw_button(screen, btn_dlg_ok, pos, clicked, false) || is_key_pressed(257)) {
+                if (file_box.len > 0) {
+                    if (dialog_mode == 1) {
+                        save_undo(img);
+                        load_bmp(file_box.input, img);
+                        x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
+                        write_number(stretch_x, img.W);
+                        write_number(stretch_y, img.H);
+                    } else {
+                        save_bmp(file_box.input, img);
+                    }
+                }
+                dialog_mode = 0;
+                file_box.active = false;
+            }
+            if (draw_button(screen, btn_dlg_cancel, pos, clicked, false) || is_key_pressed(256)) {
+                dialog_mode = 0;
+                file_box.active = false;
+            }
+        }
     }
 
     return 0; 
