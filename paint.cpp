@@ -228,6 +228,16 @@ int main() {
     Button btn_border = {12, 368, 156, 30, "BORDER"};
     Button btn_frame = {12, 406, 156, 30, "FRAME"};
 
+    Button btn_crop = {12, 444, 74, 30, "CROP"};
+    Button btn_line = {94, 444, 74, 30, "LINE"};
+
+    Button btn_rect = {12, 482, 74, 30, "RECT"};
+    Button btn_tri  = {94, 482, 74, 30, "TRI"};
+
+    Button btn_circ = {12, 520, 74, 30, "CIRC"};
+    Button btn_arc  = {94, 520, 74, 30, "ARC"};
+
+    Button btn_text = {12, 558, 156, 30, "TEXT"};
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -356,23 +366,23 @@ int main() {
 
         if (is_key_pressed('1')) {
             Position pos = get_mouse_pos();
-            x1 = pos.x;
-            y1 = pos.y;
+            x1 = mx;
+            y1 = my;
             cout << "First corner set to (" << x1 << ", " << y1 << ")" << endl;
         }
         if (is_key_pressed('2')) {
             Position pos = get_mouse_pos();
-            x2 = pos.x;
-            y2 = pos.y;
+            x2 = mx;
+            y2 = my;
             cout << "Second corner set to (" << x2 << ", " << y2 << ")" << endl;
         }
         if (is_key_pressed('3')) {
             Position pos = get_mouse_pos();
-            x3 = pos.x;
-            y3 = pos.y;
+            x3 = mx;
+            y3 = my;
             cout << "Third corner set to (" << x3 << ", " << y3 << ")" << endl;
         }
-        if (is_key_pressed('C')) {
+        if (draw_button(screen, btn_crop, pos, clicked, false) || is_key_pressed('C')) {
             if (x1>x2){
                 int temp = x1;
                 x1 = x2;
@@ -401,27 +411,27 @@ int main() {
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
-        if (is_key_pressed('I')) {
+        if (draw_button(screen, btn_line, pos, clicked, false) || is_key_pressed('I')) {
             save_undo(img);
             line(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Line created" << endl;
         }
-        if (is_key_pressed('W')){
+        if (draw_button(screen, btn_rect, pos, clicked, false) || is_key_pressed('W')){
             save_undo(img);
             rectangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Rectangle created" << endl;
         }
-        if (is_key_pressed('V')){
+        if (draw_button(screen, btn_tri, pos, clicked, false) || is_key_pressed('V')){
             save_undo(img);
             triangle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Triangle created" << endl;
         }
-        if (is_key_pressed('O')){
+        if (draw_button(screen, btn_circ, pos, clicked, false) || is_key_pressed('O')){
             save_undo(img);
             circle(img, x1, y1, x2, y2, 0, 0, 0);
             cout << "Circle created" << endl;
         }
-        if (is_key_pressed('A')) {
+        if (draw_button(screen, btn_arc, pos, clicked, false) || is_key_pressed('A')) {
             save_undo(img);
             arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
             cout << "Arc created" << endl;
@@ -430,7 +440,7 @@ int main() {
             save_undo(img);
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
-        if (is_key_pressed('N')) {
+        if (draw_button(screen, btn_text, pos, clicked, false) || is_key_pressed('N')) {
             char msg[100];
             cout << "Enter text: ";
             cin >> ws;
