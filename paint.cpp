@@ -297,9 +297,10 @@ int main() {
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
     
     Button btn_brush = {12, 558, 156, 30, "BRUSH"};
+    Button btn_fill = {12, 596, 156, 30, "FILL"};
     //0=closed, 1=load, 2=save
     int dialog_mode = 0;
-    InputBox file_box = {310, 300, 280, 30, "input.bmp", 9, 24, false, true, true};
+    InputBox file_box = {310, 300, 280, 30, "", 0, 24, false, true, true};
     Button btn_dlg_ok = {310, 345, 130, 30, "OK"};
     Button btn_dlg_cancel = {460, 345, 130, 30, "Cancel"};
     while (display(screen, 60)) {
@@ -353,7 +354,7 @@ int main() {
         bool clicked = is_mouse_left_pressed();
         bool typing = text_box.active || (dialog_mode != 0);
 
-        if (tool == 0 || (tool >= 2 && tool <= 7)) {
+        if (tool == 0 || (tool >= 2 && tool <= 8)) {
             if (draw_color(screen, 675, 5, 22, 18, 0, 0, 0, pos, clicked, r == 0 && g == 0 && b == 0)) {
                 r = 0; g = 0; b = 0;
             }
@@ -436,6 +437,9 @@ int main() {
         if (draw_button(screen, btn_text, pos, clicked, tool == 7) || (!typing && is_key_pressed('N'))) {
             tool = 7;
         }
+        if (draw_button(screen, btn_fill, pos, clicked, tool == 8) || (!typing && is_key_pressed('P'))) {
+            tool = 8;
+        }
 
         if (dialog_mode == 0 && in_canvas && clicked) {
             if (tool == 0) {
@@ -465,6 +469,10 @@ int main() {
                     save_undo(img);
                     text(img, mx, my, text_box.input, 3, r, g, b);
                 }
+            }
+            else if (tool == 8) {
+                save_undo(img);
+                fill(img, mx, my, r, g, b);
             }
         }
 
@@ -612,7 +620,8 @@ int main() {
 
             if (dialog_mode == 1) {
                 text(screen, 310, 268, (char*)"Load BMP File:", 2, 230, 234, 240);
-            } else {
+            } 
+            else {
                 text(screen, 310, 268, (char*)"Save BMP File:", 2, 230, 234, 240);
             }
 
@@ -628,7 +637,8 @@ int main() {
                         x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
                         write_number(stretch_x, img.W);
                         write_number(stretch_y, img.H);
-                    } else {
+                    } 
+                    else {
                         save_bmp(file_box.input, img);
                     }
                 }

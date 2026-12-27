@@ -36,6 +36,8 @@ void scale(Picture& img, double factor);
 void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, unsigned char g, unsigned char b);
 void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, unsigned char g, unsigned char b);
 
+void fill(Picture& img, int start_x, int start_y, unsigned char new_r, unsigned char new_g, unsigned char new_b);
+
 bool load_bmp(const char* filename, Picture& img);
 bool save_bmp(const char* filename, Picture& img);
 

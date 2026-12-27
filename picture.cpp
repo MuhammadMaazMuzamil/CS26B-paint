@@ -600,6 +600,9 @@ Picture redo_stack[MAX_HISTORY];
 int undo_top = 0;
 int redo_top = 0;
 
+const int MAX_PIX = 1000 * 1000;
+int ff_x[MAX_PIX];
+int ff_y[MAX_PIX];
 
 void copy_picture(Picture& img, Picture& copy) {
     copy.W = img.W;
@@ -863,21 +866,17 @@ void mirror(Picture& img) {
 }
 
 void crop(Picture& img, int x1, int y1, int x2, int y2) {
-    if (x1 < 0 || x2 >= img.W || y1 < 0 || y2 >= img.H || x1 >= x2 || y1 >= y2) {
-        cout << "Invalid crop coordinates." << endl;
-        return;
-    }
-    if (x1 > x2){
-        int temp = x1;
+    if (x1 > x2) {
+        int temp = x1; 
         x1 = x2;
         x2 = temp;
     }
-    if (y1 > y2){
-        int temp = y1;
-        y1 = y2;
+    if (y1 > y2) {
+        int temp = y1; 
+        y1 = y2; 
         y2 = temp;
     }
-    if (x1 < 0) {
+    if (x1 < 0) { 
         x1 = 0;
     }
     if (y1 < 0) {
@@ -888,6 +887,11 @@ void crop(Picture& img, int x1, int y1, int x2, int y2) {
     }
     if (y2 >= img.H) {
         y2 = img.H - 1;
+    }
+
+    if (x1 >= x2 || y1 >= y2) {
+        cout << "Invalid crop coordinates." << endl;
+        return;
     }
     
     int newWidth = x2 - x1 + 1;
@@ -1056,6 +1060,59 @@ void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, uns
             curser += 6 * size;
         }
         i++;
+    }
+}
+
+void fill(Picture& img, int start_x, int start_y, unsigned char new_r, unsigned char new_g, unsigned char new_b) {
+    if (start_x < 0 || start_x >= img.W || start_y < 0 || start_y >= img.H) {
+        return;
+    }
+
+    unsigned char old_r = img.pic[start_y][start_x][0];
+    unsigned char old_g = img.pic[start_y][start_x][1];
+    unsigned char old_b = img.pic[start_y][start_x][2];
+
+    if (old_r == new_r && old_g == new_g && old_b == new_b) {
+        return;
+    }
+
+    int top = 0;
+    ff_x[top] = start_x;
+    ff_y[top] = start_y;
+    top++;
+
+    img.pic[start_y][start_x][0] = new_r;
+    img.pic[start_y][start_x][1] = new_g;
+    img.pic[start_y][start_x][2] = new_b;
+
+    while (top > 0) {
+        top--;
+        int x = ff_x[top];
+        int y = ff_y[top];
+
+        int dx[4] = {1, -1, 0, 0};
+        int dy[4] = {0, 0, 1, -1};
+
+        int i = 0;
+        while (i < 4) {
+            int nx = x + dx[i];
+            int ny = y + dy[i];
+
+            if (nx >= 0 && nx < img.W && ny >= 0 && ny < img.H) {
+                if (img.pic[ny][nx][0] == old_r && img.pic[ny][nx][1] == old_g && img.pic[ny][nx][2] == old_b) {
+                    img.pic[ny][nx][0] = new_r;
+                    img.pic[ny][nx][1] = new_g;
+                    img.pic[ny][nx][2] = new_b;
+
+                    if (top < MAX_PIX) {
+                        ff_x[top] = nx;
+                        ff_y[top] = ny;
+                        top++;
+                    }
+                }
+            }
+            i++;
+        }
     }
 }
 
