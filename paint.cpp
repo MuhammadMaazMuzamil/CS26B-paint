@@ -268,7 +268,7 @@ int main() {
 
     Button btn_circ = {12, 520, 74, 30, "CIRC"};
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
-
+    
     Button btn_brush = {12, 558, 156, 30, "BRUSH"};
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
@@ -276,17 +276,47 @@ int main() {
         int img_x = SIDE_W + (area_w - img.W) / 2;
         int img_y = TOP_H + (area_h - img.H) / 2;
 
-        fill_rectangle(screen, SIDE_W, TOP_H, WIN_W - SIDE_W, WIN_H - TOP_H, 24, 26, 32);
-        draw_canvas(img, screen, img_x, img_y);
-        fill_rectangle(screen, 0, TOP_H, SIDE_W, WIN_H - TOP_H, 36, 40, 48);
-        fill_rectangle(screen, SIDE_W, TOP_H, 1, WIN_H - TOP_H, 65, 72, 86);
-        fill_rectangle(screen, 0, 0, WIN_W, TOP_H, 36, 40, 48);
-        fill_rectangle(screen, 0, TOP_H, WIN_W, 1, 65, 72, 86);
-
         Position pos = get_mouse_pos();
         int mx = pos.x - img_x;
         int my = pos.y - img_y;
         bool in_canvas = (mx >= 0 && mx < img.W && my >= 0 && my < img.H);
+        
+        fill_rectangle(screen, SIDE_W, TOP_H, WIN_W - SIDE_W, WIN_H - TOP_H, 24, 26, 32);
+        draw_canvas(img, screen, img_x, img_y);
+
+        if (dragging && tool >= 1 && tool <= 5) {
+            int sx1 = img_x + x1, sy1 = img_y + y1;
+            int sx2 = img_x + mx, sy2 = img_y + my;
+
+            if (tool == 1) {
+                rectangle(screen, sx1, sy1, sx2, sy2, 255, 255, 0);
+            }
+            else if (tool == 2) {
+                line(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+            }
+            else if (tool == 3) {
+                rectangle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+            }
+            else if (tool == 4) {
+                triangle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+            }
+            else if (tool == 5) {
+                circle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+            }
+        }
+        if (tool == 6) {
+            if (dragging && arc_clicks == 0) {
+                line(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, 0, 0, 0);
+            }
+            else if (arc_clicks == 1) {
+                arc(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, img_x + x3, img_y + y3, 0, 0, 0);
+            }
+        }
+
+        fill_rectangle(screen, 0, TOP_H, SIDE_W, WIN_H - TOP_H, 36, 40, 48);
+        fill_rectangle(screen, SIDE_W, TOP_H, 1, WIN_H - TOP_H, 65, 72, 86);
+        fill_rectangle(screen, 0, 0, WIN_W, TOP_H, 36, 40, 48);
+        fill_rectangle(screen, 0, TOP_H, WIN_W, 1, 65, 72, 86);
         
         bool clicked = is_mouse_left_pressed();
         bool typing = text_box.active;
@@ -334,13 +364,13 @@ int main() {
             }
             else if (tool == 6) {
                 if (arc_clicks == 0) {
-                    x1 = mx; y1 = my;
-                    arc_clicks = 1;
-                } else if (arc_clicks == 1) {
-                    x2 = mx; y2 = my;
-                    arc_clicks = 2;
-                } else if (arc_clicks == 2) {
-                    x3 = mx; y3 = my;
+                    x1 = mx;
+                    y1 = my;
+                    dragging = true;
+                }
+                else if (arc_clicks == 1) {
+                    x2 = mx;
+                    y2 = my;
                     save_undo(img);
                     arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
                     arc_clicks = 0;
@@ -422,6 +452,11 @@ int main() {
             else if (tool == 5) {
                 save_undo(img);
                 circle(img, x1, y1, x2, y2, 0, 0, 0);
+            }
+            else if (tool == 6) {
+                x3 = mx;
+                y3 = my;
+                arc_clicks = 1;
             }
         }
 
