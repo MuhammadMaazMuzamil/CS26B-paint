@@ -225,6 +225,10 @@ int main() {
     cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
 
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
+    //0=brush, 1=crop, 2=line, 3=rectangle, 4=triangle, 5=circle, 6=arc, 7=text
+    int tool = 0;
+    bool dragging = false;
+    int arc_clicks = 0;
 
     Button btn_load = {12, 10, 65, 30, "LOAD"};
     Button btn_save = {85, 10, 65, 30, "SAVE"};
@@ -264,6 +268,8 @@ int main() {
 
     Button btn_circ = {12, 520, 74, 30, "CIRC"};
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
+
+    Button btn_brush = {12, 558, 156, 30, "BRUSH"};
     while (display(screen, 60)) {
         int area_w = WIN_W - SIDE_W;
         int area_h = WIN_H - TOP_H;
@@ -290,15 +296,66 @@ int main() {
             close_display();   // display() returns false next time, so the loop ends
         }
 
-        // is_mouse_left_pressed: true only in the one frame the button goes down
+        if (draw_button(screen, btn_brush, pos, clicked, tool == 0)) {
+            tool = 0;
+        }
+        if (draw_button(screen, btn_crop, pos, clicked, tool == 1) || (!typing && is_key_pressed('C'))) {
+            tool = 1;
+        }
+        if (draw_button(screen, btn_line, pos, clicked, tool == 2) || (!typing && is_key_pressed('I'))) {
+            tool = 2;
+        }
+        if (draw_button(screen, btn_rect, pos, clicked, tool == 3) || (!typing && is_key_pressed('W'))) {
+            tool = 3;
+        }
+        if (draw_button(screen, btn_tri, pos, clicked, tool == 4) || (!typing && is_key_pressed('V'))) {
+            tool = 4;
+        }
+        if (draw_button(screen, btn_circ, pos, clicked, tool == 5) || (!typing && is_key_pressed('O'))) {
+            tool = 5;
+        }
+        if (draw_button(screen, btn_arc, pos, clicked, tool == 6) || (!typing && is_key_pressed('A'))) {
+            tool = 6;
+            arc_clicks = 0;
+        }
+        update_and_draw_input(screen, text_box, pos, clicked);
+        if (draw_button(screen, btn_text, pos, clicked, tool == 7) || (!typing && is_key_pressed('N'))) {
+            tool = 7;
+        }
+
         if (in_canvas && clicked) {
-            cout << "Clicked at " << mx << ", " << my
-                << " after " << get_time() << " seconds\n";
-            save_undo(img);
+            if (tool == 0) {
+                save_undo(img);
+            }
+            else if (tool >= 1 && tool <= 5) {
+                x1 = mx;
+                y1 = my;
+                dragging = true;
+            }
+            else if (tool == 6) {
+                if (arc_clicks == 0) {
+                    x1 = mx; y1 = my;
+                    arc_clicks = 1;
+                } else if (arc_clicks == 1) {
+                    x2 = mx; y2 = my;
+                    arc_clicks = 2;
+                } else if (arc_clicks == 2) {
+                    x3 = mx; y3 = my;
+                    save_undo(img);
+                    arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
+                    arc_clicks = 0;
+                }
+            }
+            else if (tool == 7) {
+                if (text_box.len > 0) {
+                    save_undo(img);
+                    text(img, mx, my, text_box.input, 3, 0, 0, 0);
+                }
+            }
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (in_canvas && is_mouse_left_down()) {
+        if (tool == 0 && in_canvas && is_mouse_left_down()) {
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             int dy = -2;
             while (dy <= 2) {
@@ -317,6 +374,57 @@ int main() {
             }
         }
         
+        if (dragging && !is_mouse_left_down()) {
+            x2 = mx;
+            y2 = my;
+            dragging = false;
+
+            if (tool == 1) {
+                if (x1 > x2){
+                    int temp = x1;
+                    x1 = x2;
+                    x2 = temp;
+                }
+                if (y1 > y2){
+                    int temp = y1;
+                    y1 = y2;
+                    y2 = temp;
+                }
+                if (x1 < 0) {
+                    x1 = 0;
+                }
+                if (y1 < 0) {
+                    y1 = 0;
+                }
+                if (x2 >= img.W) {
+                    x2 = img.W - 1;
+                }
+                if (y2 >= img.H) {
+                    y2 = img.H - 1;
+                }
+                save_undo(img);
+                crop(img, x1, y1, x2, y2);
+                write_number(stretch_x, img.W);
+                write_number(stretch_y, img.H);
+            }
+            else if (tool == 2) {
+                save_undo(img);
+                line(img, x1, y1, x2, y2, 0, 0, 0);
+            }
+            else if (tool == 3) {
+                save_undo(img);
+                rectangle(img, x1, y1, x2, y2, 0, 0, 0);
+            }
+            else if (tool == 4) {
+                save_undo(img);
+                triangle(img, x1, y1, x2, y2, 0, 0, 0);
+            }
+            else if (tool == 5) {
+                save_undo(img);
+                circle(img, x1, y1, x2, y2, 0, 0, 0);
+            }
+        }
+
         if (draw_button(screen, btn_load, pos, clicked, false) || (!typing && is_key_pressed('L'))) {
             save_undo(img);
             load_bmp("input.bmp", img);
@@ -391,90 +499,11 @@ int main() {
             write_number(stretch_y, img.H);
         }
 
-        if (!typing && is_key_pressed('1')) {
-            Position pos = get_mouse_pos();
-            x1 = mx;
-            y1 = my;
-            cout << "First corner set to (" << x1 << ", " << y1 << ")" << endl;
-        }
-        if (!typing && is_key_pressed('2')) {
-            Position pos = get_mouse_pos();
-            x2 = mx;
-            y2 = my;
-            cout << "Second corner set to (" << x2 << ", " << y2 << ")" << endl;
-        }
-        if (!typing && is_key_pressed('3')) {
-            Position pos = get_mouse_pos();
-            x3 = mx;
-            y3 = my;
-            cout << "Third corner set to (" << x3 << ", " << y3 << ")" << endl;
-        }
-        if (draw_button(screen, btn_crop, pos, clicked, false) || (!typing && is_key_pressed('C'))) {
-            if (x1>x2){
-                int temp = x1;
-                x1 = x2;
-                x2 = temp;
-            }
-            if (y1>y2){
-                int temp = y1;
-                y1 = y2;
-                y2 = temp;
-            }
-            if (x1 < 0) {
-                x1 = 0;
-            }
-            if (y1 < 0) {
-                y1 = 0;
-            }
-            if (x2 >= img.W) {
-                x2 = img.W - 1;
-            }
-            if (y2 >= img.H) {
-                y2 = img.H - 1;
-            }
-            save_undo(img);
-            crop(img, x1, y1, x2, y2);
-            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
-            write_number(stretch_x, img.W);
-            write_number(stretch_y, img.H);
-        }
-        if (draw_button(screen, btn_line, pos, clicked, false) || (!typing && is_key_pressed('I'))) {
-            save_undo(img);
-            line(img, x1, y1, x2, y2, 0, 0, 0);
-            cout << "Line created" << endl;
-        }
-        if (draw_button(screen, btn_rect, pos, clicked, false) || (!typing && is_key_pressed('W'))){
-            save_undo(img);
-            rectangle(img, x1, y1, x2, y2, 0, 0, 0);
-            cout << "Rectangle created" << endl;
-        }
-        if (draw_button(screen, btn_tri, pos, clicked, false) || (!typing && is_key_pressed('V'))){
-            save_undo(img);
-            triangle(img, x1, y1, x2, y2, 0, 0, 0);
-            cout << "Triangle created" << endl;
-        }
-        if (draw_button(screen, btn_circ, pos, clicked, false) || (!typing && is_key_pressed('O'))){
-            save_undo(img);
-            circle(img, x1, y1, x2, y2, 0, 0, 0);
-            cout << "Circle created" << endl;
-        }
-        if (draw_button(screen, btn_arc, pos, clicked, false) || (!typing && is_key_pressed('A'))) {
-            save_undo(img);
-            arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
-            cout << "Arc created" << endl;
-        }
         if (!typing && is_key_pressed('E')) {
             save_undo(img);
             shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
 
-        update_and_draw_input(screen, text_box, pos, clicked);
-        if (draw_button(screen, btn_text, pos, clicked, false) || (!typing && is_key_pressed('N'))) {
-            if (text_box.len > 0) {
-                save_undo(img);
-                text(img, x1, y1, text_box.input, 3, 0, 0, 0);
-            }
-        }
     }
 
     return 0; 
