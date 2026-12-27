@@ -203,6 +203,19 @@ void write_number(InputBox& box, int val) {
     box.input[len] = '\0';
 }
 
+bool draw_color(Picture& screen, int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b, Position pos, bool clicked, bool active) {
+    bool hover = (pos.x >= x && pos.x < x + w && pos.y >= y && pos.y < y + h);
+    fill_rectangle(screen, x, y, w, h, r, g, b);
+
+    if (active || hover) {
+        fill_rectangle(screen, x, y, w, 2, 255, 255, 255);
+        fill_rectangle(screen, x, y + h - 2, w, 2, 255, 255, 255);
+        fill_rectangle(screen, x, y, 2, h, 255, 255, 255);
+        fill_rectangle(screen, x + w - 2, y, 2, h, 255, 255, 255);
+    }
+    return hover && clicked;
+}
+
 int main() {
     screen.W = WIN_W;
     screen.H = WIN_H;
@@ -229,6 +242,8 @@ int main() {
     int tool = 0;
     bool dragging = false;
     int arc_clicks = 0;
+
+    unsigned char r = 0, g = 0, b = 0;
 
     Button btn_load = {12, 10, 65, 30, "LOAD"};
     Button btn_save = {85, 10, 65, 30, "SAVE"};
@@ -283,7 +298,7 @@ int main() {
         
         fill_rectangle(screen, SIDE_W, TOP_H, WIN_W - SIDE_W, WIN_H - TOP_H, 24, 26, 32);
         draw_canvas(img, screen, img_x, img_y);
-
+        
         if (dragging && tool >= 1 && tool <= 5) {
             int sx1 = img_x + x1, sy1 = img_y + y1;
             int sx2 = img_x + mx, sy2 = img_y + my;
@@ -292,24 +307,24 @@ int main() {
                 rectangle(screen, sx1, sy1, sx2, sy2, 255, 255, 0);
             }
             else if (tool == 2) {
-                line(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+                line(screen, sx1, sy1, sx2, sy2, r, g, b);
             }
             else if (tool == 3) {
-                rectangle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+                rectangle(screen, sx1, sy1, sx2, sy2, r, g, b);
             }
             else if (tool == 4) {
-                triangle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+                triangle(screen, sx1, sy1, sx2, sy2, r, g, b);
             }
             else if (tool == 5) {
-                circle(screen, sx1, sy1, sx2, sy2, 0, 0, 0);
+                circle(screen, sx1, sy1, sx2, sy2, r, g, b);
             }
         }
         if (tool == 6) {
             if (dragging && arc_clicks == 0) {
-                line(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, 0, 0, 0);
+                line(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, r, g, b);
             }
             else if (arc_clicks == 1) {
-                arc(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, img_x + x3, img_y + y3, 0, 0, 0);
+                arc(screen, img_x + x1, img_y + y1, img_x + mx, img_y + my, img_x + x3, img_y + y3, r, g, b);
             }
         }
 
@@ -320,6 +335,58 @@ int main() {
         
         bool clicked = is_mouse_left_pressed();
         bool typing = text_box.active;
+
+        if (tool == 0 || (tool >= 2 && tool <= 7)) {
+            if (draw_color(screen, 675, 5, 22, 18, 0, 0, 0, pos, clicked, r == 0 && g == 0 && b == 0)) {
+                r = 0; g = 0; b = 0;
+            }
+            if (draw_color(screen, 700, 5, 22, 18, 80, 80, 80, pos, clicked, r == 80 && g == 80 && b == 80)) {
+                r = 80; g = 80; b = 80;
+            }
+            if (draw_color(screen, 725, 5, 22, 18, 170, 170, 170, pos, clicked, r == 170 && g == 170 && b == 170)) {
+                r = 170; g = 170; b = 170;
+            }
+            if (draw_color(screen, 750, 5, 22, 18, 255, 255, 255, pos, clicked, r == 255 && g == 255 && b == 255)) {
+                r = 255; g = 255; b = 255;
+            }
+            if (draw_color(screen, 775, 5, 22, 18, 120, 70, 30, pos, clicked, r == 120 && g == 70 && b == 30)) {
+                r = 120; g = 70; b = 30;
+            }
+            if (draw_color(screen, 800, 5, 22, 18, 20, 40, 120, pos, clicked, r == 20 && g == 40 && b == 120)) {
+                r = 20; g = 40; b = 120;
+            }
+            if (draw_color(screen, 825, 5, 22, 18, 65, 72, 86, pos, clicked, r == 65 && g == 72 && b == 86)) {
+                r = 65; g = 72; b = 86;
+            }
+            if (draw_color(screen, 850, 5, 22, 18, 130, 20, 40, pos, clicked, r == 130 && g == 20 && b == 40)) {
+                r = 130; g = 20; b = 40;
+            }
+
+            if (draw_color(screen, 675, 26, 22, 18, 220, 40, 40, pos, clicked, r == 220 && g == 40 && b == 40)) {
+                r = 220; g = 40; b = 40;
+            }
+            if (draw_color(screen, 700, 26, 22, 18, 245, 130, 32, pos, clicked, r == 245 && g == 130 && b == 32)) {
+                r = 245; g = 130; b = 32;
+            }
+            if (draw_color(screen, 725, 26, 22, 18, 255, 220, 0, pos, clicked, r == 255 && g == 220 && b == 0)) {
+                r = 255; g = 220; b = 0;
+            }
+            if (draw_color(screen, 750, 26, 22, 18, 40, 180, 60, pos, clicked, r == 40 && g == 180 && b == 60)) {
+                r = 40; g = 180; b = 60;
+            }
+            if (draw_color(screen, 775, 26, 22, 18, 0, 200, 220, pos, clicked, r == 0 && g == 200 && b == 220)) {
+                r = 0; g = 200; b = 220;
+            }
+            if (draw_color(screen, 800, 26, 22, 18, 30, 120, 220, pos, clicked, r == 30 && g == 120 && b == 220)) {
+                r = 30; g = 120; b = 220;
+            }
+            if (draw_color(screen, 825, 26, 22, 18, 140, 60, 200, pos, clicked, r == 140 && g == 60 && b == 200)) {
+                r = 140; g = 60; b = 200;
+            }
+            if (draw_color(screen, 850, 26, 22, 18, 240, 100, 170, pos, clicked, r == 240 && g == 100 && b == 170)) {
+                r = 240; g = 100; b = 170;
+            }
+        }
 
         // is_key_pressed: true only ONCE per key press
         if (!typing && is_key_pressed('Q')) {
@@ -372,14 +439,14 @@ int main() {
                     x2 = mx;
                     y2 = my;
                     save_undo(img);
-                    arc(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
+                    arc(img, x1, y1, x2, y2, x3, y3, r, g, b);
                     arc_clicks = 0;
                 }
             }
             else if (tool == 7) {
                 if (text_box.len > 0) {
                     save_undo(img);
-                    text(img, mx, my, text_box.input, 3, 0, 0, 0);
+                    text(img, mx, my, text_box.input, 3, r, g, b);
                 }
             }
         }
@@ -394,9 +461,9 @@ int main() {
                     int px = mx + dx;
                     int py = my + dy;
                     if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
+                        img.pic[py][px][0] = r;
+                        img.pic[py][px][1] = g;
+                        img.pic[py][px][2] = b;
                     }
                     dx++;
                 }
@@ -439,19 +506,19 @@ int main() {
             }
             else if (tool == 2) {
                 save_undo(img);
-                line(img, x1, y1, x2, y2, 0, 0, 0);
+                line(img, x1, y1, x2, y2, r, g, b);
             }
             else if (tool == 3) {
                 save_undo(img);
-                rectangle(img, x1, y1, x2, y2, 0, 0, 0);
+                rectangle(img, x1, y1, x2, y2, r, g, b);
             }
             else if (tool == 4) {
                 save_undo(img);
-                triangle(img, x1, y1, x2, y2, 0, 0, 0);
+                triangle(img, x1, y1, x2, y2, r, g, b);
             }
             else if (tool == 5) {
                 save_undo(img);
-                circle(img, x1, y1, x2, y2, 0, 0, 0);
+                circle(img, x1, y1, x2, y2, r, g, b);
             }
             else if (tool == 6) {
                 x3 = mx;
@@ -524,11 +591,11 @@ int main() {
 
         if (draw_button(screen, btn_border, pos, clicked, false) || (!typing && is_key_pressed('B'))){
             save_undo(img);
-            border(img, 0, 0, 0);
+            border(img, r, g, b);
         }
         if (draw_button(screen, btn_frame, pos, clicked, false) || (!typing && is_key_pressed('F'))){
             save_undo(img);
-            frame(img, 0, 0, 0);
+            frame(img, r, g, b);
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
