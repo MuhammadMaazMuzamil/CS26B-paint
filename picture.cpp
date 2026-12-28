@@ -817,27 +817,32 @@ void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned 
     }
 }
 
-void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b){
-    int type;
-    cout << "1: Line    2: Rectangle    3: Triangle\n4: Circle   5: Arc\nEnter your selection: ";
-    cin >> type; 
-    if (type == 1) {
-        line(img, x1, y1, x2, y2, r, g, b);
+void shape(Picture& img, int sides, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+    if (sides < 3) {
+        return;
     }
-    else if (type == 2) {
-        rectangle(img, x1, y1, x2, y2, r, g, b);
+
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    double radius = sqrt(dx * dx + dy * dy);
+    if (radius < 1) {
+        return;
     }
-    else if (type == 3) {
-        triangle(img, x1, y1, x2, y2, r, g, b);
-    }
-    else if (type == 4) {
-        circle(img, x1, y1, x2, y2, r, g, b);
-    }
-    else if (type == 5) {
-        arc(img, x1, y1, x2, y2, x3, y3, r, g, b);
-    }
-    else {
-        cout << "Invalid type" << endl;
+
+    double step = (2.0 * 3.14159) / sides;
+
+    int i = 0;
+    while (i < sides) {
+        double a1 = i * step;
+        double a2 = (i + 1) * step;
+
+        int px1 = x1 + radius * cos(a1);
+        int py1 = y1 + radius * sin(a1);
+        int px2 = x1 + radius * cos(a2);
+        int py2 = y1 + radius * sin(a2);
+
+        line(img, px1, py1, px2, py2, r, g, b);
+        i++;
     }
 }
 

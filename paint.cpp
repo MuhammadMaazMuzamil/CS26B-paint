@@ -296,8 +296,11 @@ int main() {
     Button btn_circ = {12, 520, 74, 30, "CIRC"};
     Button btn_arc  = {94, 520, 74, 30, "ARC"};
     
-    Button btn_brush = {12, 558, 156, 30, "BRUSH"};
-    Button btn_fill = {12, 596, 156, 30, "FILL"};
+    Button btn_brush = {12, 558, 74, 30, "BRUSH"};
+    Button btn_fill = {94, 556, 74, 30, "FILL"};
+    
+    InputBox poly_sides = {12, 596, 74, 30, "", 0, 2, false, false, false};
+    Button btn_poly = {94, 596, 74, 30, "POLY"};
     //0=closed, 1=load, 2=save
     int dialog_mode = 0;
     InputBox file_box = {310, 300, 280, 30, "", 0, 24, false, true, true};
@@ -317,7 +320,7 @@ int main() {
         fill_rectangle(screen, SIDE_W, TOP_H, WIN_W - SIDE_W, WIN_H - TOP_H, 24, 26, 32);
         draw_canvas(img, screen, img_x, img_y);
         
-        if (dragging && tool >= 1 && tool <= 5) {
+        if (dragging && ((tool >= 1 && tool <= 5) || tool == 9)) {
             int sx1 = img_x + x1, sy1 = img_y + y1;
             int sx2 = img_x + mx, sy2 = img_y + my;
 
@@ -335,6 +338,9 @@ int main() {
             }
             else if (tool == 5) {
                 circle(screen, sx1, sy1, sx2, sy2, r, g, b);
+            }
+            else if (tool == 9) {
+                shape(screen, (int)read_number(poly_sides), sx1, sy1, sx2, sy2, r, g, b);
             }
         }
         if (tool == 6) {
@@ -354,7 +360,7 @@ int main() {
         bool clicked = is_mouse_left_pressed();
         bool typing = text_box.active || (dialog_mode != 0);
 
-        if (tool == 0 || (tool >= 2 && tool <= 8)) {
+        if (tool == 0 || (tool >= 2 && tool <= 9)) {
             if (draw_color(screen, 675, 5, 22, 18, 0, 0, 0, pos, clicked, r == 0 && g == 0 && b == 0)) {
                 r = 0; g = 0; b = 0;
             }
@@ -440,12 +446,16 @@ int main() {
         if (draw_button(screen, btn_fill, pos, clicked, tool == 8) || (!typing && is_key_pressed('P'))) {
             tool = 8;
         }
+        update_and_draw_input(screen, poly_sides, pos, clicked);
+        if (draw_button(screen, btn_poly, pos, clicked, tool == 9) || (!typing && is_key_pressed('E'))) {
+            tool = 9;
+        }
 
         if (dialog_mode == 0 && in_canvas && clicked) {
             if (tool == 0) {
                 save_undo(img);
             }
-            else if (tool >= 1 && tool <= 5) {
+            else if ((tool >= 1 && tool <= 5) || tool == 9) {
                 x1 = mx;
                 y1 = my;
                 dragging = true;
@@ -528,6 +538,10 @@ int main() {
                 y3 = my;
                 arc_clicks = 1;
             }
+            else if (tool == 9) {
+                save_undo(img);
+                shape(img, (int)read_number(poly_sides), x1, y1, x2, y2, r, g, b);
+            }
         }
 
         bool just_opened = false;
@@ -604,11 +618,6 @@ int main() {
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
-        }
-
-        if (!typing && is_key_pressed('E')) {
-            save_undo(img);
-            shape(img, x1, y1, x2, y2, x3, y3, 0, 0, 0);
         }
 
         if (dialog_mode != 0) {

@@ -24,7 +24,7 @@ void rectangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, un
 void triangle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 void circle(Picture& img, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
-void shape(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char r, unsigned char g, unsigned char b);
+void shape(Picture& img, int sides, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b);
 
 void mirror(Picture& img);
 void crop(Picture& img, int x1, int y1, int x2, int y2);
