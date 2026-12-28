@@ -2,8 +2,6 @@
 
 #include "picture.h"
 #include "helper.h"
-#include <iostream>
-using namespace std;
 
 struct Button {
     int x, y, w, h;
@@ -24,6 +22,16 @@ Picture screen;
 const int WIN_W = 900, WIN_H = 650, TOP_H = 50, SIDE_W = 180;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
+
+void show_error(char status_msg[], int& status_timer, const char* err) {
+    int i = 0;
+    while (err[i] != '\0') {
+        status_msg[i] = err[i];
+        i++;
+    }
+    status_msg[i] = '\0';
+    status_timer = 180;
+}
 
 void fill_rectangle (Picture& pic, int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b) {
     int row = y;
@@ -247,15 +255,18 @@ int main() {
         y++;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | R: apply red filter | G: apply grey filter | T: apply tint filter | M: mirror image | 1: set first corner | 2: set second corner | 3: third corner (for arc) | C: crop image | I: line | W: rectangle | V: triangle | O: circle | A: arc | E: shape | B: border | F: frame | X: stretch | K: scale | N: text | L: load image | S: save image | Ctrl+Z: Undo | Ctrl+Y: Redo | Q: quit\n";
-
     int x1 = 0, y1 = 0, x2 = img.W - 1, y2 = img.H - 1, x3 = 0, y3 = 0;
-    //0=brush, 1=crop, 2=line, 3=rectangle, 4=triangle, 5=circle, 6=arc, 7=text
+    //0=brush, 1=crop, 2=line, 3=rectangle, 4=triangle, 5=circle, 6=arc, 7=text, 8=fill, 9=poly
     int tool = 0;
     bool dragging = false;
     int arc_clicks = 0;
 
     unsigned char r = 0, g = 0, b = 0;
+
+    char status_msg[64] = "";
+    int status_timer = 0;
+    bool show_help = false;
+    Button btn_help = {860, 608, 30, 30, "H"};
 
     Button btn_load = {12, 10, 65, 30, "LOAD"};
     Button btn_save = {85, 10, 65, 30, "SAVE"};
@@ -477,7 +488,10 @@ int main() {
             else if (tool == 7) {
                 if (text_box.len > 0) {
                     save_undo(img);
-                    text(img, mx, my, text_box.input, 3, r, g, b);
+                    if (!text(img, mx, my, text_box.input, 3, r, g, b)) {
+                        pop_undo();
+                        show_error(status_msg, status_timer, "Invalid text size");
+                    }
                 }
             }
             else if (tool == 8) {
@@ -513,7 +527,10 @@ int main() {
 
             if (tool == 1) {
                 save_undo(img);
-                crop(img, x1, y1, x2, y2);
+                if (!crop(img, x1, y1, x2, y2)) {
+                    pop_undo();
+                    show_error(status_msg, status_timer, "Invalid crop area");
+                }
                 write_number(stretch_x, img.W);
                 write_number(stretch_y, img.H);
             }
@@ -540,7 +557,15 @@ int main() {
             }
             else if (tool == 9) {
                 save_undo(img);
-                shape(img, (int)read_number(poly_sides), x1, y1, x2, y2, r, g, b);
+                int err = shape(img, (int)read_number(poly_sides), x1, y1, x2, y2, r, g, b);
+                if (err == 1) {
+                    pop_undo();
+                    show_error(status_msg, status_timer, "Need at least 3 sides");
+                }
+                else if (err == 2) {
+                    pop_undo();
+                    show_error(status_msg, status_timer, "Shape too small");
+                }
             }
         }
 
@@ -557,12 +582,16 @@ int main() {
         }
 
         if (draw_button(screen, btn_undo, pos, clicked, false) || (!typing && is_key_down(341) && is_key_pressed('Z'))) {
-            undo(img);
+            if (!undo(img)) {
+                show_error(status_msg, status_timer, "Nothing to undo");
+            }
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
         if (draw_button(screen, btn_redo, pos, clicked, false) || (!typing && is_key_down(341) && is_key_pressed('Y'))) {
-            redo(img);
+            if (!redo(img)) {
+                show_error(status_msg, status_timer, "Nothing to redo");
+            }
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
         }
@@ -593,14 +622,20 @@ int main() {
         update_and_draw_input(screen, stretch_y, pos, clicked);
         if (draw_button(screen, btn_stretch, pos, clicked, false) || (!typing && is_key_pressed('X'))) {
             save_undo(img);
-            stretch(img, (int)read_number(stretch_x), (int)read_number(stretch_y));
+            if (!stretch(img, (int)read_number(stretch_x), (int)read_number(stretch_y))) {
+                pop_undo();
+                show_error(status_msg, status_timer, "Invalid size 1-1000");
+            }
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
     
         update_and_draw_input(screen, scale_fact, pos, clicked);
         if (draw_button(screen, btn_scale, pos, clicked, false) || (!typing && is_key_pressed('K'))){
             save_undo(img);
-            scale(img, read_number(scale_fact));
+            if (!scale(img, read_number(scale_fact))) {
+                pop_undo();
+                show_error(status_msg, status_timer, "Invalid scale factor");
+            }
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
         }
         if (draw_button(screen, btn_mirror, pos, clicked, false) || (!typing && is_key_pressed('M'))) {
@@ -614,7 +649,10 @@ int main() {
         }
         if (draw_button(screen, btn_frame, pos, clicked, false) || (!typing && is_key_pressed('F'))){
             save_undo(img);
-            frame(img, r, g, b);
+            if (!frame(img, r, g, b)) {
+                pop_undo();
+                show_error(status_msg, status_timer, "Image over 1000x1000");
+            }
             x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1, x3 = 0, y3 = 0;
             write_number(stretch_x, img.W);
             write_number(stretch_y, img.H);
@@ -642,13 +680,29 @@ int main() {
                 if (file_box.len > 0) {
                     if (dialog_mode == 1) {
                         save_undo(img);
-                        load_bmp(file_box.input, img);
-                        x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
-                        write_number(stretch_x, img.W);
-                        write_number(stretch_y, img.H);
+                        int err = load_bmp(file_box.input, img);
+                        if (err == 1) {
+                            pop_undo();
+                            show_error(status_msg, status_timer, "File not found");
+                        }
+                        else if (err == 2) {
+                            pop_undo();
+                            show_error(status_msg, status_timer, "Not a valid BMP");
+                        }
+                        else if (err == 3) {
+                            pop_undo();
+                            show_error(status_msg, status_timer, "Image over 1000x1000");
+                        }
+                        else {
+                            x1 = 0; y1 = 0; x2 = img.W - 1; y2 = img.H - 1; x3 = 0; y3 = 0;
+                            write_number(stretch_x, img.W);
+                            write_number(stretch_y, img.H);
+                        }
                     } 
                     else {
-                        save_bmp(file_box.input, img);
+                        if (!save_bmp(file_box.input, img)) {
+                            show_error(status_msg, status_timer, "Save failed");
+                        }
                     }
                 }
                 dialog_mode = 0;
@@ -658,6 +712,34 @@ int main() {
                 dialog_mode = 0;
                 file_box.active = false;
             }
+        }
+
+        if (draw_button(screen, btn_help, pos, clicked, show_help) || (!typing && is_key_pressed('H'))) {
+            show_help = !show_help;
+        }
+
+        if (show_help) {
+            fill_rectangle(screen, 240, 120, 420, 360, 36, 40, 48);
+            fill_rectangle(screen, 240, 120, 420, 2, 46, 98, 168);
+            fill_rectangle(screen, 240, 478, 420, 2, 46, 98, 168);
+            fill_rectangle(screen, 240, 120, 2, 360, 46, 98, 168);
+            fill_rectangle(screen, 658, 120, 2, 360, 46, 98, 168);
+
+            text(screen, 260, 140, (char*)"L-Load  S-Save  Q-Quit", 2, 230, 234, 240);
+            text(screen, 260, 170, (char*)"Ctrl+Z Undo  Ctrl+Y Redo", 2, 230, 234, 240);
+            text(screen, 260, 200, (char*)"R-Red   G-Grey  T-Tint", 2, 230, 234, 240);
+            text(screen, 260, 230, (char*)"X-Stretch  K-Scale  M-Mirror", 2, 230, 234, 240);
+            text(screen, 260, 260, (char*)"B-Border  F-Frame  C-Crop", 2, 230, 234, 240);
+            text(screen, 260, 290, (char*)"I-Line  W-Rect  V-Tri", 2, 230, 234, 240);
+            text(screen, 260, 320, (char*)"O-Circ  A-Arc   E-Poly", 2, 230, 234, 240);
+            text(screen, 260, 350, (char*)"N-Text  P-Fill  H-Help", 2, 230, 234, 240);
+            text(screen, 260, 420, (char*)"Press H or click H to close", 2, 170, 170, 170);
+        }
+
+        if (status_timer > 0) {
+            fill_rectangle(screen, 200, 610, 320, 28, 160, 40, 40);
+            text(screen, 212, 616, status_msg, 2, 255, 255, 255);
+            status_timer--;
         }
     }
 

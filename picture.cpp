@@ -1,12 +1,11 @@
 // Roll No.: BSCS26052
 
 #include "picture.h"
-#include <iostream>
 #include <fstream>
 #include <cmath>
 using namespace std;
 
-const int FONT[65][7][5] = {
+const int FONT[66][7][5] = {
     {
         {1, 1, 1, 1, 1},
         {1, 0, 0, 0, 1},
@@ -591,6 +590,15 @@ const int FONT[65][7][5] = {
         {0, 0, 0, 0, 0},
         {0, 0, 0, 0, 0},
         {1, 1, 1, 1, 1}
+    },
+    {
+        {0, 0, 0, 0, 0},
+        {0, 0, 1, 0, 0},
+        {0, 0, 1, 0, 0},
+        {1, 1, 1, 1, 1},
+        {0, 0, 1, 0, 0},
+        {0, 0, 1, 0, 0},
+        {0, 0, 0, 0, 0}
     }
 };
 
@@ -634,10 +642,9 @@ void save_undo(Picture& img) {
     redo_top = 0;
 }
 
-void undo(Picture& img) {
+bool undo(Picture& img) {
     if (undo_top == 0) {
-        cout << "Nothing to undo." << endl;
-        return;
+        return false;
     }
     if (redo_top < MAX_HISTORY) {
         copy_picture(img, redo_stack[redo_top]);
@@ -645,13 +652,18 @@ void undo(Picture& img) {
     }
     undo_top--;
     copy_picture(undo_stack[undo_top], img);
-    cout << "Undo applied." << endl;
+    return true;
 }
 
-void redo(Picture& img) {
+void pop_undo() {
+    if (undo_top > 0) {
+        undo_top--;
+    }
+}
+
+bool redo(Picture& img) {
     if (redo_top == 0) {
-        cout << "Nothing to redo." << endl;
-        return;
+        return false;
     }
     if (undo_top < MAX_HISTORY) {
         copy_picture(img, undo_stack[undo_top]);
@@ -659,7 +671,7 @@ void redo(Picture& img) {
     }
     redo_top--;
     copy_picture(redo_stack[redo_top], img);
-    cout << "Redo applied." << endl;
+    return true;
 }
 
 void red(Picture &img){
@@ -676,7 +688,6 @@ void red(Picture &img){
         }
         row++;
     }
-    cout << "Red filter applied to the image." << endl;
 }
 
 void grey(Picture &img){
@@ -696,7 +707,6 @@ void grey(Picture &img){
         }
         row++;
     }
-    cout << "Grey filter applied to the image." << endl;
 }
 
 void tint(Picture &img, int r, int g, int b){
@@ -723,7 +733,6 @@ void tint(Picture &img, int r, int g, int b){
         }
         row++;
     }
-    cout << "Tint applied to the image." << endl;
 }
 
 void set_pixel(Picture& img, int x, int y, unsigned char r, unsigned char g, unsigned char b) {
@@ -817,16 +826,16 @@ void arc(Picture& img, int x1, int y1, int x2, int y2, int x3, int y3, unsigned 
     }
 }
 
-void shape(Picture& img, int sides, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
+int shape(Picture& img, int sides, int x1, int y1, int x2, int y2, unsigned char r, unsigned char g, unsigned char b) {
     if (sides < 3) {
-        return;
+        return 1;
     }
 
     int dx = x2 - x1;
     int dy = y2 - y1;
     double radius = sqrt(dx * dx + dy * dy);
     if (radius < 1) {
-        return;
+        return 2;
     }
 
     double step = (2.0 * 3.14159) / sides;
@@ -844,6 +853,7 @@ void shape(Picture& img, int sides, int x1, int y1, int x2, int y2, unsigned cha
         line(img, px1, py1, px2, py2, r, g, b);
         i++;
     }
+    return 0;
 }
 
 void mirror(Picture& img) {
@@ -867,10 +877,9 @@ void mirror(Picture& img) {
         }
         row++;
     }
-    cout << "Image mirrored." << endl;
 }
 
-void crop(Picture& img, int x1, int y1, int x2, int y2) {
+bool crop(Picture& img, int x1, int y1, int x2, int y2) {
     if (x1 > x2) {
         int temp = x1; 
         x1 = x2;
@@ -895,8 +904,7 @@ void crop(Picture& img, int x1, int y1, int x2, int y2) {
     }
 
     if (x1 >= x2 || y1 >= y2) {
-        cout << "Invalid crop coordinates." << endl;
-        return;
+        return false;
     }
     
     int newWidth = x2 - x1 + 1;
@@ -915,7 +923,7 @@ void crop(Picture& img, int x1, int y1, int x2, int y2) {
     }
     img.W = newWidth;
     img.H = newHeight;
-    cout << "Image cropped at coordinates (" << x1 << ", " << y1 << ") to (" << x2 << ", " << y2 << ")." << endl;
+    return true;
 }
 
 void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
@@ -934,17 +942,15 @@ void border(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
         }
         row++;
     }
-    cout << "Border applied." << endl;
 }
 
-void frame(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
+bool frame(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
     int thickness = 15;
     int newW = img.W + 2 * thickness;
     int newH = img.H + 2 * thickness;
 
     if (newW > 1000 || newH > 1000) {
-        cout << "Image exceeds 1000x1000." << endl;
-        return;
+        return false;
     }
 
     int row = img.H - 1;
@@ -962,13 +968,12 @@ void frame(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
     img.W = newW;
     img.H = newH;
     border(img, r, g, b);
-    cout << "Frame applied." << endl;
+    return true;
 }
 
-void stretch(Picture& img, int newW, int newH) {
+bool stretch(Picture& img, int newW, int newH) {
     if (newW <= 0 || newH <= 0 || newW > 1000 || newH > 1000) {
-        cout << "Invalid dimensions (must be 1 to 1000)." << endl;
-        return;
+        return false;
     }
 
     static Picture temp;
@@ -990,18 +995,17 @@ void stretch(Picture& img, int newW, int newH) {
     }
 
     copy_picture(temp, img);
-    cout << "Image stretched to " << newW << "x" << newH << "." << endl;
+    return true;
 }
 
-void scale(Picture& img, double factor) {
+bool scale(Picture& img, double factor) {
     if (factor <= 0) {
-        cout << "Invalid scale factor." << endl;
-        return;
+        return false;
     }
 
     int newW = (int)(img.W * factor + 0.5);
     int newH = (int)(img.H * factor + 0.5);
-    stretch(img, newW, newH);
+    return stretch(img, newW, newH);
 }
 
 void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, unsigned char g, unsigned char b) {
@@ -1023,6 +1027,9 @@ void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, un
     }
     else if (c == '_') {
         index = 64;
+    }
+    else if (c == '+') {
+        index = 65;
     }
     else {
         return;
@@ -1049,10 +1056,9 @@ void draw_char(Picture& img, int x, int y, char c, int size, unsigned char r, un
     }
 }
 
-void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, unsigned char g, unsigned char b) {
+bool text(Picture& img, int x, int y, char msg[], int size, unsigned char r, unsigned char g, unsigned char b) {
     if (size <= 0) {
-        cout << "Invalid text size." << endl;
-        return;
+        return false;
     }
 
     int i = 0;
@@ -1066,6 +1072,7 @@ void text(Picture& img, int x, int y, char msg[], int size, unsigned char r, uns
         }
         i++;
     }
+    return true;
 }
 
 void fill(Picture& img, int start_x, int start_y, unsigned char new_r, unsigned char new_g, unsigned char new_b) {
@@ -1121,24 +1128,21 @@ void fill(Picture& img, int start_x, int start_y, unsigned char new_r, unsigned 
     }
 }
 
-bool load_bmp(const char* filename, Picture& img) {
+int load_bmp(const char* filename, Picture& img) {
     ifstream ip(filename, ios::in | ios::binary);
     if (!ip) {
-        cout << "Error opening " << filename << endl;
-        return false;
+        return 1;
     }
     unsigned char header[54];
     ip.read((char*)header, 54);
     if (header[0] != 'B' || header[1] != 'M') {
-        cout << "Not a valid BMP file: " << endl;
-        return false;
+        return 2;
     }
     int w = header[21] * 16777216u + header[20] * 65536u + header[19] * 256u + header[18];
     int h = header[25] * 16777216u + header[24] * 65536u + header[23] * 256u + header[22];
 
     if (w <= 0 || h <= 0 || w > 1000 || h > 1000) {
-        cout << "Image dimensions exceed maximum size of 1000x1000." << endl;
-        return false;
+        return 3;
     }
 
     img.W = w;
@@ -1170,13 +1174,12 @@ bool load_bmp(const char* filename, Picture& img) {
         }
         r--;
     }
-    cout << "Image loaded from " << filename << endl;
-    return true;
+    return 0;
 }
+
 bool save_bmp(const char* filename, Picture& img) {
     ofstream op(filename, ios::out | ios::binary);
     if (!op) {
-        cout << "Error opening " << filename << endl;
         return false;
     }
 
@@ -1230,6 +1233,5 @@ bool save_bmp(const char* filename, Picture& img) {
         r--;
     }
     op.close();
-    cout << "Image saved to " << filename << endl;
     return true;
 }
